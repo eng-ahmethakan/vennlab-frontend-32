@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VennLab Pro – Sekme Sıralı Yeni Sürüm</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#0f1117;--surface:#171b26;--surface-2:#202638;--surface-3:#28304a;--border:#34405f;
+  --text:#eef2ff;--muted:#9aa6cf;--accent:#6c63ff;--accent-2:#00d4aa;--danger:#ff6384;--warning:#ffd166;
+  --shadow:0 16px 40px rgba(0,0,0,.28);--radius:14px;--font:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono","Fira Code",Consolas,monospace;
+}
+html[data-theme="light"]{
+  --bg:#f4f7fb;--surface:#ffffff;--surface-2:#f1f4fb;--surface-3:#e8edf8;--border:#cdd6ea;
+  --text:#172033;--muted:#66728d;--accent:#5548e8;--accent-2:#009e82;--danger:#d93664;--warning:#b98500;
+  --shadow:0 16px 40px rgba(36,48,78,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
+button,input,textarea,select{font-family:inherit}
+.app{height:100vh;display:grid;grid-template-rows:56px 1fr}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--surface);border-bottom:1px solid var(--border);z-index:2}
+.logo{font-weight:900;font-size:21px;letter-spacing:-.7px;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{font-size:12px;color:var(--muted)}.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+main{display:grid;grid-template-columns:390px 1fr 330px;min-height:0}
+.panel{background:var(--surface);border-color:var(--border);min-height:0}.left{border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}.right{border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}.center{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--border);flex-wrap:wrap}.tab{flex:1;min-width:70px;border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:11px 6px;cursor:pointer;border-bottom:2px solid transparent}.tab.active{color:var(--accent);border-bottom-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.tabpage{display:none;flex:1;overflow:auto;padding:14px;gap:12px;flex-direction:column}.tabpage.active{display:flex}.section-title{font-size:11px;color:var(--muted);font-weight:850;text-transform:uppercase;letter-spacing:.55px;margin:4px 0 2px}.hint{font-size:11.5px;color:var(--muted);line-height:1.55}.row{display:flex;gap:8px;align-items:center}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:9px;padding:8px 11px;font-size:12px;font-weight:750;cursor:pointer;transition:.15s}.btn:hover{transform:translateY(-1px);border-color:var(--accent)}.btn.primary{background:linear-gradient(135deg,var(--accent),#8a5cff);border:0;color:white}.btn.success{background:color-mix(in srgb,var(--accent-2) 16%,var(--surface-2));border-color:color-mix(in srgb,var(--accent-2) 50%,var(--border));color:var(--accent-2)}.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,var(--border))}.btn.full{width:100%}.small{font-size:11px;padding:6px 9px}
+.input,.select,textarea{width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;color:var(--text);outline:none}.input,.select{padding:8px 10px;font-size:12px}.input:focus,.select:focus,textarea:focus{border-color:var(--accent)}.range{width:100%;accent-color:var(--accent)}.mini-label{font-size:10.5px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.35px;margin-top:8px}.color-input{height:34px;padding:2px;border-radius:9px;background:var(--surface-2);border:1px solid var(--border);width:100%}
+.list-card{border:1px solid var(--border);border-radius:12px;background:var(--surface-2);overflow:hidden;box-shadow:var(--shadow)}.list-head{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid var(--border)}.dot{width:10px;height:10px;border-radius:50%;flex:none}.name{background:transparent;border:0;color:var(--text);font-weight:800;font-size:12px;outline:0;flex:1;min-width:0}.count{background:var(--bg);color:var(--muted);font-size:10px;border-radius:20px;padding:2px 7px}.iconbtn{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px}.iconbtn:hover{color:var(--danger)}
+.list-settings-btn{border:1px solid var(--border);background:var(--surface-3);color:var(--accent-2);border-radius:8px;padding:5px 8px;font-size:10.5px;font-weight:850;cursor:pointer}.list-settings-btn:hover{border-color:var(--accent);color:var(--text)}
+textarea{min-height:92px;padding:8px 10px;resize:vertical;font:11.5px/1.55 var(--mono)}
+.option-card,.metric-card{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px}.checkrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);margin:7px 0}.checkrow input{accent-color:var(--accent)}
+.drop{border:2px dashed var(--border);border-radius:13px;padding:22px;text-align:center;cursor:pointer;background:var(--surface-2)}.drop:hover,.drop.drag{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface-2))}.drop input{display:none}.drop .big{font-size:30px;margin-bottom:6px}.drop b{font-size:13px}.drop span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.preview{max-height:140px;overflow:auto;border:1px solid var(--border);border-radius:10px}.preview table{border-collapse:collapse;width:100%;font-size:10.5px}.preview th,.preview td{padding:5px 8px;border-bottom:1px solid var(--border);white-space:nowrap}.preview th{background:var(--surface-3);color:var(--accent-2);position:sticky;top:0}.assign-table{width:100%;border-collapse:collapse;font-size:11px}.assign-table td,.assign-table th{padding:6px;border-bottom:1px solid var(--border);text-align:left}.assign-table th{color:var(--muted);font-size:10px;text-transform:uppercase}
+.toolbar{min-height:48px;display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--border);flex:none;flex-wrap:wrap}.toolbar h2{font-size:13px;color:var(--muted);font-weight:850}.spacer{flex:1}.export-box{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:6px 8px}.export-title{font-size:11px;font-weight:900;color:var(--accent-2);text-transform:uppercase;letter-spacing:.45px;margin-right:2px}.export-mini{display:flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);font-weight:800}.export-input{width:74px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px 7px;font-size:11px;outline:none}.export-input.dpi{width:70px}.export-input:focus{border-color:var(--accent)}.canvas{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at top right,color-mix(in srgb,var(--accent) 10%,transparent),transparent 40%),var(--bg);position:relative}.empty{text-align:center;color:var(--muted);line-height:1.7;font-size:13px}.empty svg{opacity:.36;margin-bottom:12px}.main-svg{filter:drop-shadow(0 12px 30px rgba(0,0,0,.28));width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block;user-select:none}.chart-viewport{position:absolute;inset:18px 18px 74px 18px;overflow:hidden;display:flex;align-items:center;justify-content:center;border-radius:14px}.chart-stage{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-origin:center center;will-change:transform;cursor:grab}.chart-stage.dragging{cursor:grabbing}.zoom-panel{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:10px 12px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);z-index:5;backdrop-filter:blur(10px)}.zoom-panel .btn{min-width:34px;height:34px;padding:6px 9px}.zoom-value{min-width:55px;text-align:center;font-size:12px;font-weight:850;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:8px}.zoom-range{width:170px;accent-color:var(--accent)}.zoom-help{position:absolute;bottom:4px;left:50%;transform:translate(-50%,100%);white-space:nowrap;color:var(--muted);font-size:10.5px}
+.result{max-height:190px;display:flex;flex-direction:column;background:var(--surface);border-top:1px solid var(--border);flex:none}.result.hidden{display:none}.result-head{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--border)}.result-title{font-size:11.5px;font-weight:850;color:var(--muted);text-transform:uppercase;letter-spacing:.35px}.chips{padding:10px 14px;display:flex;gap:5px;flex-wrap:wrap;overflow:auto}.chip{background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:3px 9px;font:11px var(--mono)}
+.right-tabs{display:flex;border-bottom:1px solid var(--border)}.right-tab{flex:1;border:0;background:transparent;color:var(--muted);padding:11px 5px;font-size:10.5px;font-weight:850;text-transform:uppercase;cursor:pointer}.right-tab.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,transparent)}.right-page{display:none;flex:1;overflow:auto;padding:14px}.right-page.active{display:block}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric-card .num{font-size:21px;font-weight:900;color:var(--accent-2)}.metric-card .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:800;margin-top:2px}.report{font-size:12px;line-height:1.65;color:var(--text)}.report h3{font-size:13px;margin:12px 0 6px;color:var(--accent-2)}.report ul{padding-left:18px}.report code{font-family:var(--mono);background:var(--surface-2);padding:1px 4px;border-radius:4px}.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:11px;margin-top:8px}.data-table{border-collapse:collapse;width:100%;font-size:11px}.data-table th,.data-table td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}.data-table th{background:var(--surface-2);color:var(--accent-2);position:sticky;top:0}.viz-card{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;cursor:pointer}.viz-card.active,.viz-card:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface-2))}.viz-card b{display:block;font-size:12px}.viz-card span{font-size:10.5px;color:var(--muted)}
+.search-result{font-size:12px;line-height:1.6;margin-top:8px}.footer-note{font-size:10.5px;color:var(--muted);padding:8px 14px;border-top:1px solid var(--border)}
+.assistant-box{display:flex;flex-direction:column;gap:8px}.assistant-log{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;min-height:170px;max-height:260px;overflow:auto;font-size:12px;line-height:1.55}.msg{margin:6px 0;padding:7px 9px;border-radius:10px}.msg.user{background:color-mix(in srgb,var(--accent) 18%,var(--surface-2));margin-left:18px}.msg.bot{background:var(--surface-3);margin-right:18px}.quick-cmds{display:flex;flex-wrap:wrap;gap:6px}.cmd-chip{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:999px;padding:5px 8px;font-size:10.5px;cursor:pointer}.cmd-chip:hover{border-color:var(--accent);color:var(--accent-2)}
+
+.ai-chat{display:flex;flex-direction:column;gap:10px}
+.ai-log{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;min-height:190px;max-height:300px;overflow:auto;font-size:12px;line-height:1.55}
+.ai-msg{margin:7px 0;padding:8px 10px;border-radius:10px;white-space:pre-wrap}.ai-msg.user{background:color-mix(in srgb,var(--accent) 18%,var(--surface-2));margin-left:22px}.ai-msg.bot{background:var(--surface-3);margin-right:22px}.ai-msg.error{border:1px solid var(--danger);color:var(--danger)}
+.ai-chip-row{display:flex;flex-wrap:wrap;gap:6px}.ai-chip{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:999px;padding:6px 9px;font-size:10.5px;cursor:pointer}.ai-chip:hover{border-color:var(--accent);color:var(--accent-2)}
+.ai-output{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;min-height:120px;max-height:260px;overflow:auto;font-size:12px;line-height:1.6;white-space:pre-wrap}
+.ai-status{font-size:11px;color:var(--muted);line-height:1.45}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.modal-overlay.show{display:flex}
+.export-modal{width:min(460px,96vw);background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.export-modal-head{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--border)}
+.export-modal-head b{font-size:14px;color:var(--accent-2);text-transform:uppercase;letter-spacing:.4px}
+.export-modal-body{padding:14px;display:flex;flex-direction:column;gap:10px}
+.export-modal-foot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border)}
+.export-help{font-size:11px;color:var(--muted);line-height:1.5;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:9px}
+@media(max-width:1100px){main{grid-template-columns:340px 1fr}.right{display:none}}@media(max-width:820px){body{overflow:auto}.app{height:auto;min-height:100vh}main{display:block}.left,.right{border:0}.center{height:650px}header{flex-wrap:wrap;height:auto}.top-actions{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">Venn<span>Lab Pro</span></div>
+  <div class="subtitle">Çoklu liste analizi, Venn/UpSet görselleştirme ve raporlama</div>
+  <div class="top-actions">
+    <button class="btn small" onclick="toggleTheme()">🌓 Tema</button>
+    <button class="btn small success" onclick="saveProject()">💾 Kaydet</button>
+    <button class="btn small" onclick="loadSavedProject()">↩ Geri Yükle</button>
+    <button class="btn small danger" onclick="resetProject()">Sıfırla</button>
+  </div>
+</header>
+<main>
+  <aside class="panel left">
+    <div class="tabs">
+      <button class="tab active" onclick="openTab('lists',this)">Listeler</button>
+      <button class="tab" onclick="openTab('viz',this)">Grafik</button>
+      <button class="tab" onclick="openTab('search',this)">Filter</button>
+      <button class="tab" onclick="openTab('ai',this)">AI</button>
+    </div>
+
+    <section id="tab-lists" class="tabpage active">
+      <div class="row">
+        <button class="btn primary full" onclick="renderAll()">⬡ Analiz Et ve Çiz</button>
+        <button class="btn" onclick="loadExample()">Örnek</button>
+      </div>
+      <div class="row">
+        <button class="btn success full" onclick="addList()">+ Liste Ekle</button>
+        <button class="btn danger" onclick="removeEmptyLists()">Boşları Sil</button>
+      </div>
+
+      <div class="section-title" style="margin-top:6px">Excelden Aktar</div>
+      <div class="drop" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.txt" onchange="selectFile(event)">
+        <div class="big" style="font-size:22px;margin-bottom:4px">📊</div><b style="font-size:12px">Excel / CSV / TXT yükle</b><span>Dosya seç veya buraya sürükle</span>
+      </div>
+      <div id="excelBox" style="display:none;flex-direction:column;gap:10px">
+        <div><div class="mini-label">Sayfa</div><select id="sheetSelect" class="select" onchange="changeSheet()"></select></div>
+        <div><div class="mini-label">Önizleme</div><div id="preview" class="preview"></div></div>
+        <div><div class="mini-label">Sütun → Liste</div><table class="assign-table"><thead><tr><th>Sütun</th><th>Örnek</th><th>Liste</th></tr></thead><tbody id="assignBody"></tbody></table></div>
+        <button class="btn success full" onclick="applyImport()">✓ Uygula ve Çiz</button>
+      </div>
+
+      <div id="listArea"></div>
+    </section>
+
+    <section id="tab-viz" class="tabpage">
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn primary full" onclick="renderAll()">🎨 Uygula ve Grafiği Güncelle</button>
+      </div>
+      <div class="section-title">Görselleştirme Türü</div>
+      <div class="grid2" id="vizCards"></div>
+      <div class="section-title">Görsel Ayarlar</div>
+      <div class="option-card">
+        <label class="checkrow"><input type="checkbox" id="optHideAllText" onchange="renderIfReady()"> Grafik üzerindeki tüm yazıları gizle</label>
+        <label class="checkrow"><input type="checkbox" id="optShowTitle" checked onchange="renderIfReady()"> Grafik başlığını göster</label>
+        <label class="checkrow"><input type="checkbox" id="optShowCounts" checked onchange="renderIfReady()"> Sayıları göster</label>
+        <div id="countVisibilityOptions" style="margin-left:18px;border-left:2px solid var(--border);padding-left:10px">
+          <label class="checkrow"><input type="checkbox" id="optShowPercents" onchange="renderIfReady()"> Yüzdelikleri göster</label>
+          <label class="checkrow"><input type="checkbox" id="optCountSingle" checked onchange="onCountOptionChange(this)"> Benzersiz bölgelerin sayılarını göster</label>
+          <label class="checkrow"><input type="checkbox" id="optCountPair" checked onchange="onCountOptionChange(this)"> 2 listenin kesişim sayılarını göster</label>
+          <label class="checkrow"><input type="checkbox" id="optCountTriple" checked onchange="onCountOptionChange(this)"> 3 listenin kesişim sayılarını göster</label>
+          <label class="checkrow"><input type="checkbox" id="optCountMulti" checked onchange="onCountOptionChange(this)"> 4 ve üzeri / tüm ortak kesişim sayılarını göster</label>
+        </div>
+        <label class="checkrow"><input type="checkbox" id="optLabels" checked onchange="renderIfReady()"> Liste adlarını göster</label>
+        <label class="checkrow"><input type="checkbox" id="optWhiteExport" onchange="renderIfReady()"> Çıktıda beyaz arka plan kullan</label>
+        <input class="input" id="chartTitle" placeholder="Grafik başlığı" value="VennLab Analizi" oninput="renderIfReady()">
+      </div>
+
+      <div id="hiddenTextSettings" style="display:none">
+      <div class="section-title">Yazı Fontu ve Stili</div>
+      <div class="option-card">
+        <div class="mini-label">Font ailesi</div>
+        <select id="fontFamily" class="select" onchange="renderIfReady()">
+          <option value="Inter, system-ui, sans-serif">Inter / Modern</option>
+          <option value="Arial, Helvetica, sans-serif">Arial</option>
+          <option value="Times New Roman, Times, serif">Times New Roman</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="Verdana, Geneva, sans-serif">Verdana</option>
+          <option value="JetBrains Mono, Consolas, monospace">Monospace</option>
+        </select>
+        <div class="grid2">
+          <div><div class="mini-label">Genel yazı boyutu</div><input id="fontSize" class="range" type="range" min="8" max="24" value="12" oninput="syncRange('fontSize','fontSizeVal');renderIfReady()"><div class="hint"><span id="fontSizeVal">12</span> px</div></div>
+          <div><div class="mini-label">Sayı boyutu</div><input id="countSize" class="range" type="range" min="10" max="32" value="15" oninput="syncRange('countSize','countSizeVal');renderIfReady()"><div class="hint"><span id="countSizeVal">15</span> px</div></div>
+        </div>
+        <div class="grid2">
+          <div><div class="mini-label">Yazı kalınlığı</div><select id="fontWeight" class="select" onchange="renderIfReady()"><option value="400">Normal</option><option value="600">Yarı kalın</option><option value="800" selected>Kalın</option><option value="900">Çok kalın</option></select></div>
+          <div><div class="mini-label">Yazı stili</div><select id="fontStyle" class="select" onchange="renderIfReady()"><option value="normal">Normal</option><option value="italic">İtalik</option></select></div>
+        </div>
+      </div>
+
+      <div class="section-title">Manuel Yazı Düzenleme</div>
+      <div class="option-card">
+        <div class="mini-label">Başlık metni</div>
+        <input class="input" id="manualTitle" placeholder="Başlığı elle değiştir" oninput="chartTitle.value=this.value;renderIfReady()">
+        <div class="grid2">
+          <div><div class="mini-label">Başlık rengi</div><input id="titleColor" class="color-input" type="color" value="#eef2ff" onchange="renderIfReady()"></div>
+          <div><div class="mini-label">Başlık boyutu</div><input id="titleSize" class="range" type="range" min="10" max="36" value="18" oninput="syncRange('titleSize','titleSizeVal');renderIfReady()"><div class="hint"><span id="titleSizeVal">18</span> px</div></div>
+        </div>
+        <div class="grid2">
+          <div><div class="mini-label">Liste adı rengi</div><input id="labelColor" class="color-input" type="color" value="#ffffff" onchange="renderIfReady()"></div>
+          <div><div class="mini-label">Liste adı boyutu</div><input id="labelSize" class="range" type="range" min="8" max="28" value="12" oninput="syncRange('labelSize','labelSizeVal');renderIfReady()"><div class="hint"><span id="labelSizeVal">12</span> px</div></div>
+        </div>
+        <div class="grid2">
+          <div><div class="mini-label">Sayı rengi</div><input id="countColor" class="color-input" type="color" value="#ffffff" onchange="renderIfReady()"></div>
+          <div><div class="mini-label">Sayı formatı</div><input id="countFormat" class="input" placeholder="Örn: n={count} veya boş bırak" oninput="renderIfReady()"></div>
+        </div>
+        <div class="mini-label">Grafikte görünen liste/sütun isimleri</div>
+        <div id="manualLabelEditor" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn small" onclick="syncManualLabelsFromLists()">Liste adlarından al</button>
+          <button class="btn small" onclick="clearManualLabels()">Elle yazılanları temizle</button>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="section-title">Şekil / Çizgi Ayarları</div>
+      <div class="option-card">
+        <div class="grid2">
+          <div><div class="mini-label">Alan opaklığı</div><input id="fillOpacity" class="range" type="range" min="10" max="80" value="38" oninput="syncRange('fillOpacity','fillOpacityVal');renderIfReady()"><div class="hint">%<span id="fillOpacityVal">38</span></div></div>
+          <div><div class="mini-label">Çizgi kalınlığı</div><input id="strokeWidth" class="range" type="range" min="1" max="8" value="3" oninput="syncRange('strokeWidth','strokeWidthVal');renderIfReady()"><div class="hint"><span id="strokeWidthVal">3</span> px</div></div>
+        </div>
+        <div class="grid2">
+          <div><div class="mini-label">Arka plan rengi</div><input id="customBg" class="color-input" type="color" value="#0f1117" onchange="renderIfReady()"></div>
+          <div><div class="mini-label">Yazı rengi</div><input id="customText" class="color-input" type="color" value="#eef2ff" onchange="renderIfReady()"></div>
+        </div>
+        <label class="checkrow"><input type="checkbox" id="optUseCustomColors" onchange="renderIfReady()"> Özel arka plan/yazı rengini kullan</label>
+        <button class="btn danger full" style="margin-top:8px" onclick="resetVisualSettings()">↺ Ayarları Sıfırla</button>
+      </div>
+
+      <div class="section-title">Renk Paleti</div>
+      <select id="palette" class="select" onchange="setPalette(this.value)">
+        <option value="modern">Modern</option><option value="academic">Akademik</option><option value="pastel">Pastel</option><option value="contrast">Yüksek kontrast</option>
+      </select>
+      <div class="section-title">Liste / Venn Alan Renkleri</div>
+      <div class="option-card">
+        <div id="listColorEditor" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div class="hint">Her liste için seçilen renk Venn dairelerine, çizgilere ve ilgili grafik öğelerine uygulanır.</div>
+      </div>
+      <button class="btn primary full" onclick="renderAll()">Uygula</button>
+    </section>
+
+    <!-- Veri sekmesi kaldırıldı; JS referansları için gizli elementler -->
+    <div style="display:none">
+      <input type="checkbox" id="optTrim" checked>
+      <input type="checkbox" id="optCase">
+      <input type="checkbox" id="optTurkish">
+      <input type="checkbox" id="optRemoveDup" checked>
+      <input type="checkbox" id="optKeepOriginal" checked>
+      <select id="delimiter"><option value="line">Satır bazlı</option><option value="comma">Virgül</option><option value="semicolon">Noktalı virgül</option><option value="auto">Otomatik algıla</option></select>
+    </div>
+
+    <section id="tab-search" class="tabpage">
+      <div class="section-title">Eleman Filtrele</div>
+      <input class="input" id="searchInput" placeholder="Örn. TP53 veya öğrenci no" oninput="searchItem(this.value)">
+      <div id="searchResult" class="search-result"></div>
+      <div id="filterOutput" class="search-result"></div>
+
+      <div class="section-title">Temel Filtreler</div>
+      <div class="grid2">
+        <button class="btn full" onclick="showAllUnique()">Tüm benzersiz elemanlar</button>
+        <button class="btn full" onclick="showAllCommon()">Tüm listelerde ortak</button>
+        <button class="btn full" onclick="showItemsInExactlyKLists(1)">Sadece 1 listede geçenler</button>
+        <button class="btn full" onclick="showItemsInAtLeastKLists(2)">En az 2 listede geçenler</button>
+        <button class="btn full" onclick="showItemsInAtLeastKLists(3)">En az 3 listede geçenler</button>
+        <button class="btn full" onclick="showDuplicatesReport()">Tekrarlı elemanlar</button>
+      </div>
+
+      <div class="section-title">Liste Sayısına Göre Filtrele</div>
+      <div class="option-card">
+        <div class="grid3">
+          <div><div class="mini-label">Koşul</div><select id="membershipMode" class="select"><option value="exact">Tam olarak</option><option value="atleast">En az</option><option value="atmost">En fazla</option></select></div>
+          <div><div class="mini-label">Liste sayısı</div><input id="membershipK" class="input" type="number" min="1" max="8" value="2"></div>
+          <div style="display:flex;align-items:end"><button class="btn primary full" onclick="applyMembershipFilter()">Uygula</button></div>
+        </div>
+        <div class="hint">Örnek: “Tam olarak 2” seçerseniz yalnızca iki listede bulunan elemanları gösterir.</div>
+      </div>
+
+      <div class="section-title">Seçili Listeye Göre Filtrele</div>
+      <div class="option-card">
+        <div class="grid2">
+          <div><div class="mini-label">Liste</div><select id="filterListSelect" class="select"></select></div>
+          <div><div class="mini-label">İşlem</div><select id="filterListMode" class="select"><option value="all">Listedeki tüm elemanlar</option><option value="only">Sadece bu listede olanlar</option><option value="shared">Bu listede olup başka listede de olanlar</option><option value="notin">Bu listede olmayanlar</option></select></div>
+        </div>
+        <button class="btn primary full" style="margin-top:8px" onclick="applyListFilter()">Liste Filtresini Uygula</button>
+      </div>
+
+      <div class="section-title">Kesişim Bölgeleri</div>
+      <div class="grid2">
+        <button class="btn full" onclick="showRegionsBySetSize(1)">Tekil bölgeler</button>
+        <button class="btn full" onclick="showRegionsBySetSize(2)">2'li kesişimler</button>
+        <button class="btn full" onclick="showRegionsBySetSize(3)">3'lü kesişimler</button>
+        <button class="btn full" onclick="showRegionsAtLeastSize(4)">4+ kesişimler</button>
+        <button class="btn full" onclick="showNonEmptyRegions()">Dolu tüm bölgeler</button>
+        <button class="btn full" onclick="showEmptyRegions()">Boş bölgeler</button>
+      </div>
+
+      <div class="section-title">Filtre Sonucunu İndir</div>
+      <div class="grid3">
+        <button class="btn success full" onclick="downloadSelectedExcel()">Excel</button>
+        <button class="btn success full" onclick="downloadSelectedCSV()">CSV</button>
+        <button class="btn success full" onclick="downloadSelectedTXT()">TXT</button>
+      </div>
+      <div class="section-title">Detaylı Rapor İndir</div>
+      <div class="grid2">
+        <button class="btn full" onclick="downloadMembershipCSV()">Eleman-Liste Matrisi CSV</button>
+        <button class="btn full" onclick="downloadRegionSummaryCSV()">Bölge Özeti CSV</button>
+        <button class="btn full" onclick="downloadDuplicateCSV()">Tekrarlar CSV</button>
+        <button class="btn full" onclick="downloadAllResultsJSON()">Tüm Analiz JSON</button>
+      </div>
+    </section>
+
+    <section id="tab-ai" class="tabpage">
+      <div class="section-title">Gemini AI Asistanı</div>
+
+      <!-- Backend bağlantı durumu -->
+      <div class="option-card" id="aiBackendCard">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <span id="aiBackendDot" style="width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none"></span>
+          <span style="font-size:11px;font-weight:800;color:var(--muted)" id="aiBackendLabel">Backend kontrol ediliyor...</span>
+        </div>
+        <div class="mini-label">Backend URL</div>
+        <input class="input" id="aiBackendUrl" value="http://localhost:8000" placeholder="http://localhost:8000">
+        <div class="grid2" style="margin-top:8px">
+          <button class="btn full" onclick="checkBackendHealth()">🔗 Bağlantıyı Test Et</button>
+          <button class="btn success full" onclick="saveBackendUrl()">💾 URL Kaydet</button>
+        </div>
+        <div id="aiStatus" class="ai-status" style="margin-top:8px">
+          API key backend .env dosyasında güvenle saklanır – frontend'de bulunmaz.
+        </div>
+      </div>
+
+      <!-- Hızlı komut chip'leri -->
+      <div class="section-title">Hızlı Komutlar</div>
+      <div class="ai-chip-row">
+        <button class="ai-chip" onclick="aiQuick('1. listeyi kırmızı yap')">🔴 1. liste kırmızı</button>
+        <button class="ai-chip" onclick="aiQuick('2. listeyi mavi yap')">🔵 2. liste mavi</button>
+        <button class="ai-chip" onclick="aiQuick('Grafik başlığını Şekil 1 yap')">✏️ Başlık değiştir</button>
+        <button class="ai-chip" onclick="aiQuick('Akademik makale formatına getir')">📄 Makale formatı</button>
+        <button class="ai-chip" onclick="aiQuick('Sayıları göster')">🔢 Sayıları göster</button>
+        <button class="ai-chip" onclick="aiQuick('Tüm listelerde ortak elemanları göster')">🔍 Ortakları göster</button>
+        <button class="ai-chip" onclick="aiQuick('UpSet grafiği oluştur')">📊 UpSet grafiği</button>
+        <button class="ai-chip" onclick="aiQuick('Akademik analiz raporu oluştur')">📑 Rapor oluştur</button>
+        <button class="ai-chip" onclick="aiQuick('A ve B listesinin kesişimini göster')">🔗 A∩B kesişim</button>
+        <button class="ai-chip" onclick="aiQuick('Sadece 1 listede geçen benzersiz elemanları göster')">⭕ Benzersiz elemanlar</button>
+      </div>
+
+      <!-- Sohbet alanı -->
+      <div class="section-title">Doğal Dil Komutu</div>
+      <div class="ai-chat">
+        <div id="aiLog" class="ai-log">
+          <div class="ai-msg bot"><b>Gemini AI:</b> Merhaba! Backend'e bağlandıktan sonra doğal dille komut verebilirsiniz.<br><br>
+          <b>Örnek komutlar:</b><br>
+          • "1. listeyi kırmızı yap"<br>
+          • "Grafik başlığını Şekil 1 yap"<br>
+          • "A ve B kesişimini göster"<br>
+          • "Sadece 10'dan büyük değerleri göster"<br>
+          • "Akademik rapor oluştur"</div>
+        </div>
+        <textarea id="aiPrompt" rows="3"
+          placeholder="Örn: 1. listeyi kırmızı yap, grafik başlığını değiştir, A ve B kesişimini göster..."
+          onkeydown="aiKey(event)"></textarea>
+        <div class="hint">Ctrl+Enter: gönder ve uygula · Enter: yeni satır</div>
+        <div class="grid2">
+          <button class="btn primary full" onclick="runAIChat()" id="aiSendBtn">▶ Gönder ve Uygula</button>
+          <button class="btn full" onclick="clearAIChat()">↺ Temizle</button>
+        </div>
+      </div>
+
+      <!-- AI çıktı -->
+      <div class="section-title">AI Çıktı / Rapor</div>
+      <div id="aiOutput" class="ai-output">Henüz çıktı yok.</div>
+      <div class="grid3">
+        <button class="btn full" onclick="copyAIOutput()">📋 Kopyala</button>
+        <button class="btn full" onclick="downloadAIOutput()">⬇ TXT İndir</button>
+        <button class="btn full" onclick="putAIOutputToReport()">📑 Rapora Aktar</button>
+      </div>
+    </section>
+
+  </aside>
+
+  <section class="center">
+    <div class="toolbar">
+      <h2 id="vizTitle">Venn Diyagramı</h2>
+      <span class="spacer"></span>
+      <button class="btn small primary" onclick="openExportModal()">Export</button>
+    </div>
+    <div id="canvas" class="canvas"><div class="empty"><svg width="82" height="82" viewBox="0 0 82 82" fill="none"><circle cx="32" cy="41" r="25" stroke="var(--accent)" stroke-width="3"/><circle cx="50" cy="41" r="25" stroke="var(--accent-2)" stroke-width="3"/></svg><p>Listeleri girin veya Excel yükleyin.<br><b>Analiz Et ve Çiz</b> butonuna basın.</p></div></div>
+    <div id="resultPanel" class="result hidden"><div class="result-head"><span class="result-title" id="resultTitle">Seçili Bölge</span><span class="spacer"></span><button class="btn small" onclick="downloadSelectedExcel()">Excel</button><button class="btn small" onclick="downloadSelectedCSV()">CSV</button><button class="iconbtn" onclick="closeResult()">✕</button></div><div id="chips" class="chips"></div></div>
+  </section>
+
+  <aside class="panel right">
+    <div class="right-tabs"><button class="right-tab active" onclick="openRight('summary',this)">Özet</button><button class="right-tab" onclick="openRight('report',this)">Rapor</button><button class="right-tab" onclick="openRight('table',this)">Tablo</button></div>
+    <section id="right-summary" class="right-page active"><div id="metrics" class="metric-grid"></div><div class="footer-note">Analiz yapıldığında özet metrikler burada oluşur.</div></section>
+    <section id="right-report" class="right-page"><div id="report" class="report"><p>Henüz analiz yapılmadı.</p></div></section>
+    <section id="right-table" class="right-page"><div id="intersectionTable"></div></section>
+  </aside>
+</main>
+</div>
+
+<div id="listSettingsModal" class="modal-overlay" onclick="if(event.target===this)closeListSettings()">
+  <div class="export-modal">
+    <div class="export-modal-head">
+      <b>Liste Ayarları</b>
+      <span class="spacer"></span>
+      <button class="iconbtn" onclick="closeListSettings()">✕</button>
+    </div>
+    <div class="export-modal-body">
+      <input type="hidden" id="activeListIndex" value="0">
+      <div>
+        <div class="mini-label">Grafikte görünecek liste adı</div>
+        <input id="listSetDisplayName" class="input" placeholder="Liste adı">
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="mini-label">Daire / alan rengi</div>
+          <input id="listSetColor" class="color-input" type="color" value="#6c63ff">
+        </div>
+        <div>
+          <div class="mini-label">Liste adı rengi</div>
+          <input id="listSetLabelColor" class="color-input" type="color" value="#ffffff">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="mini-label">Liste adı boyutu</div>
+          <input id="listSetLabelSize" class="input" type="number" min="8" max="36" value="12">
+        </div>
+        <div>
+          <div class="mini-label">Yazı kalınlığı</div>
+          <select id="listSetFontWeight" class="select">
+            <option value="400">Normal</option>
+            <option value="600">Yarı kalın</option>
+            <option value="800">Kalın</option>
+            <option value="900">Çok kalın</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="mini-label">Font ailesi</div>
+          <select id="listSetFontFamily" class="select">
+            <option value="Inter, system-ui, sans-serif">Inter / Modern</option>
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="Times New Roman, Times, serif">Times New Roman</option>
+            <option value="Georgia, serif">Georgia</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+            <option value="JetBrains Mono, Consolas, monospace">Monospace</option>
+          </select>
+        </div>
+        <div>
+          <div class="mini-label">Yazı stili</div>
+          <select id="listSetFontStyle" class="select">
+            <option value="normal">Normal</option>
+            <option value="italic">İtalik</option>
+          </select>
+        </div>
+      </div>
+      <div class="export-help">Bu ayarlar yalnızca seçilen listenin Venn alan rengi ve grafikteki liste adı görünümü için uygulanır.</div>
+    </div>
+    <div class="export-modal-foot">
+      <button class="btn primary full" onclick="applyListSettings()">Uygula</button>
+      <button class="btn full" onclick="closeListSettings()">İptal</button>
+    </div>
+  </div>
+</div>
+
+<div id="exportModal" class="modal-overlay" onclick="if(event.target===this)closeExportModal()">
+  <div class="export-modal">
+    <div class="export-modal-head">
+      <b>Export</b>
+      <span class="spacer"></span>
+      <button class="iconbtn" onclick="closeExportModal()">✕</button>
+    </div>
+    <div class="export-modal-body">
+      <div class="grid2">
+        <div>
+          <div class="mini-label">Format</div>
+          <select id="exportFormat" class="select">
+            <option value="png">PNG</option>
+            <option value="svg">SVG</option>
+            <option value="jpeg">JPEG</option>
+            <option value="tif">TIF</option>
+          </select>
+        </div>
+        <div>
+          <div class="mini-label">DPI</div>
+          <input id="exportDpi" class="input" type="number" min="72" max="2400" step="1" value="300" list="dpiPresets">
+          <datalist id="dpiPresets"><option value="100"><option value="200"><option value="300"><option value="600"><option value="900"><option value="1200"></datalist>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="mini-label">Genişlik (px)</div>
+          <input id="exportWidth" class="input" type="number" min="300" max="12000" value="2400">
+        </div>
+        <div>
+          <div class="mini-label">Yükseklik (px)</div>
+          <input id="exportHeight" class="input" type="number" min="300" max="12000" value="1600">
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="mini-label">Boyut Hazır Ayar</div>
+          <select id="dimPreset" class="select" onchange="applyDimPreset(this.value)">
+            <option value="">Manuel</option>
+            <option value="800x600">800×600</option>
+            <option value="1200x900">1200×900</option>
+            <option value="1920x1080">1920×1080</option>
+            <option value="2400x1600">2400×1600</option>
+            <option value="3000x2000">3000×2000</option>
+            <option value="4000x3000">4000×3000</option>
+          </select>
+        </div>
+        <div>
+          <div class="mini-label">DPI Hazır Ayar</div>
+          <select id="dpiPresetSelect" class="select" onchange="applyDpiPreset(this.value)">
+            <option value="">Manuel</option>
+            <option value="100">100 dpi</option>
+            <option value="200">200 dpi</option>
+            <option value="300">300 dpi</option>
+            <option value="600">600 dpi</option>
+            <option value="900">900 dpi</option>
+            <option value="1200">1200 dpi</option>
+          </select>
+        </div>
+      </div>
+      <div class="export-help">PNG, JPEG ve TIF seçilen piksel boyutu ve DPI bilgisiyle indirilir. SVG vektörel olduğu için kalite kaybı olmadan seçilen genişlik/yükseklik bilgisiyle kaydedilir.</div>
+    </div>
+    <div class="export-modal-foot">
+      <button class="btn primary full" onclick="downloadConfiguredExport()">İndir</button>
+      <button class="btn full" onclick="closeExportModal()">İptal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PALETTES={
+ modern:['#6c63ff','#00d4aa','#ff6384','#ffd93d','#36a2eb','#ff9f40','#a66cff','#4dd0e1'],
+ academic:['#2f5597','#70ad47','#c00000','#ffc000','#7030a0','#00a2e8','#7f7f7f','#ed7d31'],
+ pastel:['#8e9aef','#80ed99','#ffafcc','#fdffb6','#a0c4ff','#ffd6a5','#cdb4db','#bde0fe'],
+ contrast:['#005f73','#ee9b00','#9b2226','#0a9396','#ca6702','#3a0ca3','#008000','#d00000']
+};
+let paletteName='modern';
+let colors=PALETTES[paletteName];
+let customColors=[];
+let listStyles=[];
+let listCount=3,currentViz='venn',cleanLists=[],allRegions=[],lastSelected=[],lastSelectedLabel='',excelWorkbook=null,excelRows=[],excelHeaders=[];
+let chartZoom=1,chartPanX=0,chartPanY=0,isPanning=false,panStartX=0,panStartY=0;
+let vennClickCircles=[];
+const vizDefs=[
+ {id:'venn',icon:'⭕',name:'Venn',desc:'2–3 için ideal'}, {id:'upset',icon:'📊',name:'UpSet',desc:'4–8 için önerilir'},
+ {id:'heatmap',icon:'🟥',name:'Heatmap',desc:'İkili benzerlik'}, {id:'pairwise',icon:'🔗',name:'Pairwise',desc:'İkili kesişim'},
+ {id:'flower',icon:'🌸',name:'Flower',desc:'Sadece/ortak alanlar'}, {id:'edwards',icon:'🧩',name:'Edwards',desc:'Çoklu set şeması'}
+];
+function init(){renderVizCards();renderListCards();['fontSize','countSize','fillOpacity','strokeWidth','titleSize','labelSize'].forEach(id=>syncRange(id,id+'Val'));loadSavedProject(false)}
+function listColor(i){return customColors[i] || colors[i%colors.length]}
+function setListColor(i,val){customColors[i]=val;updateColorDots();renderListColorEditor();renderIfReady()}
+function updateColorDots(){document.querySelectorAll('[data-list-dot]').forEach(el=>{const i=Number(el.dataset.listDot);el.style.background=listColor(i)})}
+function cFill(i,a=fo()){return hexToRgba(listColor(i),a)}
+function hexToRgba(hex,a){const h=hex.replace('#','');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);return`rgba(${r},${g},${b},${a})`}
+function openTab(id,btn){document.querySelectorAll('.tabpage').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');btn.classList.add('active')}
+function openRight(id,btn){document.querySelectorAll('.right-page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.right-tab').forEach(x=>x.classList.remove('active'));document.getElementById('right-'+id).classList.add('active');btn.classList.add('active')}
+function renderVizCards(){document.getElementById('vizCards').innerHTML=vizDefs.map(v=>`<div class="viz-card ${v.id===currentViz?'active':''}" onclick="setViz('${v.id}')"><b>${v.icon} ${v.name}</b><span>${v.desc}</span></div>`).join('')}
+function setViz(v){currentViz=v;document.getElementById('vizTitle').textContent=vizDefs.find(x=>x.id===v)?.name||v;renderVizCards();renderIfReady()}
+function renderListCards(){const area=document.getElementById('listArea');area.innerHTML='';for(let i=0;i<listCount;i++){area.insertAdjacentHTML('beforeend',`<div class="list-card" style="margin-top:10px"><div class="list-head"><span class="dot" style="background:${listColor(i)}" data-list-dot="${i}"></span><input class="name" id="name-${i}" value="Liste ${i+1}" oninput="renderManualLabelEditor();renderListColorEditor();updateFilterListSelect();renderIfReady()"><span class="count" id="count-${i}">0</span><button class="list-settings-btn" onclick="openListSettings(${i})" title="Liste görünüm ayarları">Ayarla</button><button class="iconbtn" title="Listeyi sil" onclick="deleteList(${i})">🗑</button></div><textarea id="list-${i}" placeholder="Her satıra bir eleman yazın…" oninput="updateCount(${i})"></textarea></div>`)}renderManualLabelEditor();renderListColorEditor();updateFilterListSelect();updateAllCounts()}
+function addList(){if(listCount>=8){alert('Okunabilirlik için en fazla 8 liste önerilir.');return}const vals=getRawLists();listCount++;renderListCards();vals.forEach((v,idx)=>{document.getElementById('name-'+idx).value=v.name;document.getElementById('list-'+idx).value=v.raw});updateAllCounts();renderIfReady()}
+function deleteList(i){const vals=getRawLists();vals.splice(i,1);listCount=Math.max(2,vals.length);renderListCards();vals.forEach((v,idx)=>{document.getElementById('name-'+idx).value=v.name;document.getElementById('list-'+idx).value=v.raw});updateAllCounts();renderIfReady()}
+function removeEmptyLists(){const vals=getRawLists().filter(x=>parseItems(x.raw).length>0);listCount=Math.max(2,vals.length);renderListCards();vals.forEach((v,idx)=>{document.getElementById('name-'+idx).value=v.name;document.getElementById('list-'+idx).value=v.raw});updateAllCounts();renderIfReady()}
+function updateCount(i){document.getElementById('count-'+i).textContent=parseItems(document.getElementById('list-'+i).value).length;renderIfReady()}
+function updateAllCounts(){for(let i=0;i<listCount;i++)if(document.getElementById('list-'+i))updateCount(i)}
+function getRawLists(){return Array.from({length:listCount},(_,i)=>({name:document.getElementById('name-'+i)?.value||`Liste ${i+1}`,raw:document.getElementById('list-'+i)?.value||''}))}
+function parseItems(text){let d=document.getElementById('delimiter')?.value||'line';let arr;if(d==='comma')arr=text.split(',');else if(d==='semicolon')arr=text.split(';');else if(d==='auto')arr=text.includes('\n')?text.split(/\n+/):text.split(/[;,]+/);else arr=text.split(/\n+/);return arr.map(x=>document.getElementById('optTrim')?.checked?x.trim():x).filter(Boolean)}
+function norm(s){let x=String(s);if(document.getElementById('optTrim')?.checked)x=x.trim();if(document.getElementById('optTurkish')?.checked)x=x.replace(/İ/g,'I').replace(/ı/g,'i').replace(/Ğ/g,'G').replace(/ğ/g,'g').replace(/Ü/g,'U').replace(/ü/g,'u').replace(/Ş/g,'S').replace(/ş/g,'s').replace(/Ö/g,'O').replace(/ö/g,'o').replace(/Ç/g,'C').replace(/ç/g,'c');if(document.getElementById('optCase')?.checked)x=x.toLowerCase();return x}
+function getCleanLists(){return getRawLists().map((l,idx)=>{const map=new Map(),dups=[];parseItems(l.raw).forEach(orig=>{const key=norm(orig);if(!key)return;if(map.has(key)){dups.push(orig);if(!document.getElementById('optRemoveDup')?.checked)map.set(key+'__dup__'+Math.random(),orig)}else map.set(key,document.getElementById('optKeepOriginal')?.checked?orig:key)});return{name:l.name||`Liste ${idx+1}`,items:[...map.values()],keys:[...map.keys()].map(k=>k.split('__dup__')[0]),map,dups,color:colors[idx%colors.length],idx}}).filter(x=>x.items.length>0)}
+function normalizeTextareas(){for(let i=0;i<listCount;i++){const items=parseItems(document.getElementById('list-'+i).value);const seen=new Set(),out=[];items.forEach(v=>{const k=norm(v);if(!k)return;if(document.getElementById('optRemoveDup').checked&&seen.has(k))return;seen.add(k);out.push(document.getElementById('optKeepOriginal').checked?v.trim():k)});document.getElementById('list-'+i).value=out.join('\n');updateCount(i)}renderAll()}
+function renderIfReady(){if(cleanLists.length>=2)renderAll(false)}
+function setPalette(v){paletteName=v;colors=PALETTES[v];customColors=Array.from({length:listCount},(_,i)=>colors[i%colors.length]);const raw=getRawLists();renderListCards();raw.forEach((l,i)=>{if(document.getElementById('name-'+i)){document.getElementById('name-'+i).value=l.name;document.getElementById('list-'+i).value=l.raw}});updateAllCounts();renderIfReady()}
+function renderAll(showAlert=true){cleanLists=getCleanLists();if(cleanLists.length<2){if(showAlert)alert('En az 2 dolu liste gerekli.');return}allRegions=computeRegions(cleanLists);updateSummary();updateReport();updateTable();closeResult();({venn:drawVenn,upset:drawUpset,heatmap:drawHeatmap,pairwise:drawPairwise,flower:drawFlower,edwards:drawEdwards}[currentViz]||drawVenn)()}
+function keySet(list){return new Set(list.keys)}
+function keyToDisplayMap(){const m=new Map();cleanLists.forEach(l=>l.keys.forEach((k,i)=>{if(!m.has(k))m.set(k,l.items[i])}));return m}
+function exactRegion(mask,lists=cleanLists){const inc=[],exc=[];for(let i=0;i<lists.length;i++)(mask>>i&1?inc:exc).push(i);if(!inc.length)return[];let s=keySet(lists[inc[0]]);inc.slice(1).forEach(i=>{const b=keySet(lists[i]);s=new Set([...s].filter(x=>b.has(x)))});exc.forEach(i=>{const b=keySet(lists[i]);s=new Set([...s].filter(x=>!b.has(x)))});const map=keyToDisplayMap();return[...s].map(k=>map.get(k)||k).sort(localeSort)}
+function computeRegions(lists){const n=lists.length,out=[];for(let mask=1;mask<(1<<n);mask++){const items=exactRegion(mask,lists);const inc=[];for(let i=0;i<n;i++)if(mask>>i&1)inc.push(i);out.push({mask,inc,items,count:items.length,label:inc.map(i=>lists[i].name).join(' ∩ ')})}return out.sort((a,b)=>b.count-a.count)}
+function allUnique(){const m=keyToDisplayMap();return[...m.values()].sort(localeSort)}
+function allCommon(){if(!cleanLists.length)return[];let s=keySet(cleanLists[0]);cleanLists.slice(1).forEach(l=>{const b=keySet(l);s=new Set([...s].filter(x=>b.has(x)))});const m=keyToDisplayMap();return[...s].map(k=>m.get(k)||k).sort(localeSort)}
+function onlyInList(i){return exactRegion(1<<i)}
+function pairInter(i,j){let a=keySet(cleanLists[i]),b=keySet(cleanLists[j]);const m=keyToDisplayMap();return[...a].filter(x=>b.has(x)).map(k=>m.get(k)||k).sort(localeSort)}
+function jaccard(i,j){const a=keySet(cleanLists[i]),b=keySet(cleanLists[j]);const inter=[...a].filter(x=>b.has(x)).length;const uni=new Set([...a,...b]).size;return uni?inter/uni:0}
+function localeSort(a,b){return String(a).localeCompare(String(b),'tr')}
+function updateSummary(){const total=allUnique().length,common=allCommon().length,regions=allRegions.filter(r=>r.count>0).length;let best=null,worst=null;for(let i=0;i<cleanLists.length;i++)for(let j=i+1;j<cleanLists.length;j++){const val=jaccard(i,j),obj={i,j,val};if(!best||val>best.val)best=obj;if(!worst||val<worst.val)worst=obj}document.getElementById('metrics').innerHTML=[['Liste',cleanLists.length],['Benzersiz',total],['Tüm Ortak',common],['Dolu Bölge',regions],['En Benzer',best?`${cleanLists[best.i].name}<br>${cleanLists[best.j].name}<br>${(best.val*100).toFixed(1)}%`:'-'],['En Farklı',worst?`${cleanLists[worst.i].name}<br>${cleanLists[worst.j].name}<br>${(worst.val*100).toFixed(1)}%`:'-']].map(x=>`<div class="metric-card"><div class="num">${x[1]}</div><div class="lbl">${x[0]}</div></div>`).join('')}
+function updateReport(){const total=allUnique().length,common=allCommon().length;let best=null,worst=null;for(let i=0;i<cleanLists.length;i++)for(let j=i+1;j<cleanLists.length;j++){const val=jaccard(i,j),inter=pairInter(i,j).length,obj={i,j,val,inter};if(!best||val>best.val)best=obj;if(!worst||val<worst.val)worst=obj}const top=allRegions.filter(r=>r.count>0).slice(0,8);document.getElementById('report').innerHTML=`<h3>Otomatik Analiz Raporu</h3><ul><li>Analize dahil edilen liste sayısı: <b>${cleanLists.length}</b></li><li>Toplam benzersiz eleman sayısı: <b>${total}</b></li><li>Tüm listelerde ortak eleman sayısı: <b>${common}</b></li>${best?`<li>En benzer iki liste: <b>${esc(cleanLists[best.i].name)}</b> ve <b>${esc(cleanLists[best.j].name)}</b> — Jaccard: <b>${(best.val*100).toFixed(1)}%</b>, ortak eleman: <b>${best.inter}</b></li>`:''}${worst?`<li>En farklı iki liste: <b>${esc(cleanLists[worst.i].name)}</b> ve <b>${esc(cleanLists[worst.j].name)}</b> — Jaccard: <b>${(worst.val*100).toFixed(1)}%</b></li>`:''}</ul><h3>En Büyük Kesişim Bölgeleri</h3><ul>${top.map(r=>`<li><code>${esc(r.label)}</code>: <b>${r.count}</b> eleman</li>`).join('')||'<li>Dolu kesişim yok.</li>'}</ul><h3>Yorum</h3><p>UpSet grafiği, 4 ve üzeri liste karşılaştırmalarında klasik Venn diyagramına göre daha okunabilir sonuç verir. Heatmap ise liste çiftleri arasındaki benzerliği hızlı karşılaştırmak için uygundur.</p>`}
+function updateTable(){document.getElementById('intersectionTable').innerHTML=`<div class="table-wrap"><table class="data-table"><thead><tr><th>Bölge</th><th>Sayı</th><th>İlk Elemanlar</th></tr></thead><tbody>${allRegions.map(r=>`<tr onclick="selectRegion(${r.mask})" style="cursor:pointer"><td>${esc(r.label)}</td><td><b>${r.count}</b></td><td>${esc(r.items.slice(0,8).join(', '))}${r.items.length>8?'…':''}</td></tr>`).join('')}</tbody></table></div>`}
+
+function renderListColorEditor(){
+  const box=document.getElementById('listColorEditor');
+  if(!box)return;
+  box.innerHTML='';
+  for(let i=0;i<listCount;i++){
+    const name=document.getElementById('name-'+i)?.value||`Liste ${i+1}`;
+    const val=listColor(i);
+    box.insertAdjacentHTML('beforeend',`<div class="row"><span class="dot" style="background:${val}" data-list-dot="${i}"></span><input class="input" value="${esc(name)}" readonly><input class="color-input" type="color" value="${val}" onchange="setListColor(${i},this.value)"></div>`);
+  }
+}
+function renderManualLabelEditor(){
+  const box=document.getElementById('manualLabelEditor');
+  if(!box)return;
+  const old=[];
+  for(let i=0;i<8;i++){const el=document.getElementById('manualLabel-'+i);old[i]=el?el.value:''}
+  box.innerHTML='';
+  for(let i=0;i<listCount;i++){
+    const name=document.getElementById('name-'+i)?.value||`Liste ${i+1}`;
+    const val=old[i] || document.getElementById('manualLabel-'+i)?.value || '';
+    box.insertAdjacentHTML('beforeend',`<div class="row"><span class="dot" style="background:${listColor(i)}" data-list-dot="${i}"></span><input class="input" id="manualLabel-${i}" placeholder="${esc(name)}" value="${esc(val)}" oninput="renderIfReady()"></div>`);
+  }
+}
+function syncManualLabelsFromLists(){for(let i=0;i<listCount;i++){const el=document.getElementById('manualLabel-'+i);if(el)el.value=document.getElementById('name-'+i)?.value||`Liste ${i+1}`;}renderIfReady()}
+function clearManualLabels(){for(let i=0;i<listCount;i++){const el=document.getElementById('manualLabel-'+i);if(el)el.value='';}renderIfReady()}
+function displayName(i){const st=listStyles[i]||{};if(st.displayName&&String(st.displayName).trim())return String(st.displayName).trim();const el=document.getElementById('manualLabel-'+i);return (el&&el.value.trim())?el.value.trim():(cleanLists[i]?.name||document.getElementById('name-'+i)?.value||`Liste ${i+1}`)}
+function displayCount(v){const f=document.getElementById('countFormat')?.value||'';return f.trim()?f.replaceAll('{count}',v).replaceAll('{sayi}',v).replaceAll('{sayı}',v):v}
+function textVal(id,def){const el=document.getElementById(id);return el?el.value:def}
+
+function getEl(id){return document.getElementById(id)}
+function syncRange(id,outId){const el=getEl(id),out=getEl(outId);if(el&&out)out.textContent=el.value}
+function visualOpt(id,def){const el=getEl(id);if(!el)return def;return el.type==='checkbox'?el.checked:el.value}
+function chartFont(){return visualOpt('fontFamily','Inter, system-ui, sans-serif')}
+function chartStyle(){const hide=visualOpt('optHideAllText',false);const fs=visualOpt('fontSize','12');const fw=visualOpt('fontWeight','800');const st=visualOpt('fontStyle','normal');let css=`text{font-family:${chartFont()};font-size:${fs}px;font-weight:${fw};font-style:${st}}`;if(hide)css+='text{display:none!important}';if(!visualOpt('optShowCounts',true))css+='.chart-count{display:none!important}';if(!visualOpt('optLabels',true))css+='.chart-label{display:none!important}';css+='.chart-count{paint-order:stroke fill;stroke-linejoin:round;pointer-events:all}.chart-label{paint-order:stroke fill;stroke-linejoin:round}.venn-live-count text{display:block!important}';return `<style>${css}</style>`}
+function sw(){return Number(visualOpt('strokeWidth','3'))}
+function fo(){return Number(visualOpt('fillOpacity','38'))/100}
+function bg(){if(visualOpt('optUseCustomColors',false))return visualOpt('customBg','#0f1117');return document.getElementById('optWhiteExport').checked?'#ffffff':getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}
+function textColor(){if(visualOpt('optUseCustomColors',false))return visualOpt('customText','#eef2ff');return document.getElementById('optWhiteExport').checked?'#172033':getComputedStyle(document.documentElement).getPropertyValue('--text').trim()}
+function mutedColor(){return document.getElementById('optWhiteExport').checked?'#566176':getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()}
+function titleSvg(W){if(!visualOpt('optShowTitle',true))return'';const titleInput=document.getElementById('manualTitle');const t=esc((titleInput&&titleInput.value.trim())?titleInput.value:document.getElementById('chartTitle').value||'');const col=textVal('titleColor',textColor());const size=textVal('titleSize','18');return t?`<text class="chart-title" x="${W/2}" y="30" text-anchor="middle" fill="${col}" font-size="${size}" font-weight="${visualOpt('fontWeight','900')}" font-style="${visualOpt('fontStyle','normal')}">${t}</text>`:''}
+function popCount(mask){let n=0;while(mask){n+=mask&1;mask>>=1}return n}
+function onCountOptionChange(el){if(el&&el.checked&&getEl('optShowCounts'))optShowCounts.checked=true;renderIfReady()}
+function countVisible(mask){
+  if(!getEl('optShowCounts')?.checked)return false;
+  const k=popCount(Number(mask));
+  if(k===1)return getEl('optCountSingle')?.checked!==false;
+  if(k===2)return getEl('optCountPair')?.checked!==false;
+  if(k===3)return getEl('optCountTriple')?.checked!==false;
+  return getEl('optCountMulti')?.checked!==false;
+}
+function regionCount(mask){const r=allRegions.find(x=>x.mask===mask);return r?r.count:exactRegion(mask).length}
+function maskIndexes(mask){const out=[];for(let i=0;i<cleanLists.length;i++)if((Number(mask)>>i)&1)out.push(i);return out}
+function maskLabel(mask){const inc=maskIndexes(mask);return inc.length?inc.map(i=>displayName(i)).join(' ∩ '):'Seçili bölge'}
+function inclusiveRegion(mask){
+  const inc=maskIndexes(mask);
+  if(!inc.length)return[];
+  let s=keySet(cleanLists[inc[0]]);
+  inc.slice(1).forEach(i=>{const b=keySet(cleanLists[i]);s=new Set([...s].filter(x=>b.has(x)))});
+  const m=keyToDisplayMap();
+  return[...s].map(k=>m.get(k)||k).sort(localeSort)
+}
+function regionItemsForDisplay(mask,inclusive=false){
+  if(inclusive)return inclusiveRegion(mask);
+  const r=allRegions.find(x=>x.mask===mask);
+  return r?r.items:exactRegion(mask)
+}
+
+// YENİDEN YAZILAN KISIM: Tıklama / Toggle İşlemi ve Font Uyumu
+function showVennRegionCount(mask, x, y, inclusive=false){
+  mask=Number(mask);
+  const svg=document.querySelector('#canvas svg');
+  const items=regionItemsForDisplay(mask,!!inclusive);
+  const label=maskLabel(mask);
+  
+  const total = allUnique().length || 1;
+  const c = items.length;
+  const pct = ((c / total) * 100).toFixed(1) + '%';
+  const showPct = document.getElementById('optShowPercents')?.checked;
+
+  if(svg){
+    // İlgili mask (bölge) için daha önce sayı oluşturulmuş mu kontrol et
+    const existingId = `venn-live-${mask}`;
+    const existing = svg.querySelector(`g#${existingId}`);
+
+    if (existing) {
+      // Eğer varsa ve tekrar tıklandıysa, sadece onu kaldır (Toggle Kapatma)
+      existing.remove();
+    } else {
+      // Yoksa oluştur, eski var olanlara dokunma! (Toggle Açma ve Çoklu Seçim)
+      const ns='http://www.w3.org/2000/svg';
+      const g=document.createElementNS(ns,'g');
+      g.setAttribute('id', existingId);
+      g.setAttribute('class','venn-live-count'); // display:none'ı ezmesi için gerekli sınıf
+      g.setAttribute('style','pointer-events:none');
+
+      // Standart sayılarla aynı font, boyut ve renk özelliklerini çekiyoruz
+      const s = Number(visualOpt('countSize','15'));
+      const col = textVal('countColor','#ffffff');
+      const yn = showPct ? Number(y) - s*0.3 : Number(y);
+      const yp = showPct ? Number(y) + s*0.8 : Number(y);
+
+      // Siyah kutu yerine standart <text> yapısıyla çizdir
+      g.innerHTML = `<text class="chart-count" x="${x}" y="${yn}" text-anchor="middle" dominant-baseline="middle" fill="${col}" font-size="${s}" font-weight="900" stroke="#000" stroke-width="3" style="paint-order:stroke fill; display:block!important;">${displayCount(c)}</text>` +
+        (showPct ? `<text class="chart-count" x="${x}" y="${yp}" text-anchor="middle" dominant-baseline="middle" fill="${col}" font-size="${Math.max(9, s*0.65)}" font-weight="700" stroke="#000" stroke-width="2" style="paint-order:stroke fill; display:block!important;">${pct}</text>` : '');
+
+      svg.appendChild(g);
+    }
+  }
+
+  // Filter ve Sonuç panelini güncelle
+  showResult(`${label} — ${items.length} eleman`,items);
+  const searchTabBtn=document.querySelector('.tab[onclick="openTab(\'search\',this)"]');
+  if(searchTabBtn){openTab('search',searchTabBtn);setTimeout(()=>{const box=getEl('filterOutput');if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'})},80)}
+}
+
+function regionHotspot(x,y,mask,rx=44,ry=null,inclusive=false){
+  ry=ry||rx;
+  return`<ellipse class="venn-region-hotspot" data-mask="${mask}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="transparent" stroke="transparent" style="cursor:pointer;pointer-events:all" onpointerdown="event.stopPropagation();" onclick="event.stopPropagation();showVennRegionCount(${mask},${Number(x).toFixed(1)},${Number(y).toFixed(1)},${inclusive?'true':'false'})"><title>${esc(maskLabel(mask))} kesişim sayısını göster</title></ellipse>`
+}
+function svgPointFromEvent(evt){
+  const svg=evt.currentTarget.ownerSVGElement||evt.currentTarget;
+  const pt=svg.createSVGPoint();
+  pt.x=evt.clientX;pt.y=evt.clientY;
+  const ctm=svg.getScreenCTM();
+  if(!ctm)return{x:0,y:0};
+  const p=pt.matrixTransform(ctm.inverse());
+  return{x:p.x,y:p.y};
+}
+function vennClickLayer(W,H){
+  return `<rect class="venn-click-layer" x="0" y="0" width="${W}" height="${H}" fill="transparent" style="cursor:pointer;pointer-events:all" onpointerdown="event.stopPropagation()" onclick="handleVennAreaClick(event)"><title>Kesişim sayısını grafikte göster</title></rect>`;
+}
+function handleVennAreaClick(evt){
+  evt.preventDefault();evt.stopPropagation();
+  if(!Array.isArray(vennClickCircles)||!vennClickCircles.length)return;
+  const p=svgPointFromEvent(evt);
+  let mask=0;
+  vennClickCircles.forEach(c=>{
+    const dx=p.x-c.x,dy=p.y-c.y;
+    if(dx*dx+dy*dy<=c.r*c.r)mask|=(1<<c.i);
+  });
+  if(!mask)return;
+  const n=vennClickCircles.length;
+  const inclusive=n>=4 && popCount(mask)>=2;
+  showVennRegionCount(mask,p.x,p.y,inclusive);
+}
+function countText(x,y,c,mask,size=null){
+  if(!countVisible(mask))return'';
+  const s=size||Number(visualOpt('countSize','15'));
+  const col=textVal('countColor','#ffffff');
+  const hit=Math.max(32,Number(s)*2.35);
+  
+  const showPct = document.getElementById('optShowPercents')?.checked;
+  const total = allUnique().length || 1;
+  const pct = ((c / total) * 100).toFixed(1) + '%';
+  const yn = showPct ? Number(y) - s*0.3 : Number(y);
+  const yp = showPct ? Number(y) + s*0.8 : Number(y);
+
+  return`<circle class="chart-hit" data-mask="${mask}" cx="${x}" cy="${y}" r="${hit}" fill="transparent" stroke="transparent" style="cursor:pointer;pointer-events:all" onpointerdown="event.stopPropagation();" onclick="event.stopPropagation();showVennRegionCount(${mask},${Number(x).toFixed(1)},${Number(y).toFixed(1)},false)"><title>Bu bölgedeki elemanları Filter alanında göster</title></circle><text class="chart-count" data-mask="${mask}" x="${x}" y="${yn}" text-anchor="middle" dominant-baseline="middle" fill="${col}" font-size="${s}" font-weight="900" stroke="#000" stroke-width="3" style="cursor:pointer;pointer-events:none">${displayCount(c)}</text>${showPct?`<text class="chart-count" data-mask="${mask}" x="${x}" y="${yp}" text-anchor="middle" dominant-baseline="middle" fill="${col}" font-size="${Math.max(9, s*0.65)}" font-weight="700" stroke="#000" stroke-width="2" style="cursor:pointer;pointer-events:none">${pct}</text>`:''}`
+}
+function labelText(x,y,t,c,i=null){
+  const idx=(i!==null&&i!==undefined)?Number(i):cleanLists.findIndex((_,ii)=>displayName(ii)===t);
+  const st=idx>=0?(listStyles[idx]||{}):{};
+  const col=st.labelColor||textVal('labelColor',c);
+  const size=Number(st.labelSize||textVal('labelSize',visualOpt('fontSize','12'))||12);
+  const fam=st.fontFamily||chartFont();
+  const fw=st.fontWeight||visualOpt('fontWeight','800');
+  const fst=st.fontStyle||visualOpt('fontStyle','normal');
+  const fill=(col==='auto'?c:col);
+  return document.getElementById('optLabels').checked?`<text class="chart-label" x="${x}" y="${y}" text-anchor="middle" fill="${fill}" style="font-size:${size}px;font-family:${fam};font-weight:${fw};font-style:${fst};paint-order:stroke fill;stroke-linejoin:round">${esc(t)}</text>`:''
+}
+function setSVG(svg){
+  svg=svg.replace('<svg class="main-svg"','<svg class="main-svg" preserveAspectRatio="xMidYMid meet"');
+  document.getElementById('canvas').innerHTML=`
+    <div class="chart-viewport" id="chartViewport">
+      <div class="chart-stage" id="chartStage">${svg}</div>
+    </div>
+    <div class="zoom-panel">
+      <button class="btn small" title="Grafiği ekrana sığdır" onclick="resetChartView()">⛶</button>
+      <button class="btn small" title="Uzaklaştır" onclick="zoomChart(-0.1)">−</button>
+      <input id="zoomSlider" class="zoom-range" type="range" min="40" max="250" value="${Math.round(chartZoom*100)}" oninput="setChartZoom(this.value/100)">
+      <button class="btn small" title="Yakınlaştır" onclick="zoomChart(0.1)">+</button>
+      <span id="zoomValue" class="zoom-value">${Math.round(chartZoom*100)}%</span>
+      <button class="btn small" title="Ortala" onclick="centerChartView()">⟳</button>
+      <span class="zoom-help">Yakınlaştırmak için + / kaydırıcı / fare tekerleği; taşımak için grafiği sürükleyin.</span>
+    </div>`;
+  bindChartPanZoom();
+  bindChartCountClicks();
+  updateChartTransform();
+}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function updateChartTransform(){
+  const stage=getEl('chartStage'),slider=getEl('zoomSlider'),val=getEl('zoomValue');
+  if(!stage)return;
+  chartZoom=clamp(chartZoom,0.4,2.5);
+  stage.style.transform=`translate(${chartPanX}px,${chartPanY}px) scale(${chartZoom})`;
+  if(slider)slider.value=Math.round(chartZoom*100);
+  if(val)val.textContent=Math.round(chartZoom*100)+'%';
+}
+function setChartZoom(z,originX=null,originY=null){
+  const old=chartZoom;
+  chartZoom=clamp(Number(z)||1,0.4,2.5);
+  if(originX!==null&&originY!==null&&old){
+    const ratio=chartZoom/old;
+    chartPanX=originX-(originX-chartPanX)*ratio;
+    chartPanY=originY-(originY-chartPanY)*ratio;
+  }
+  updateChartTransform();
+}
+function zoomChart(delta){setChartZoom(chartZoom+delta)}
+function centerChartView(){chartPanX=0;chartPanY=0;updateChartTransform()}
+function resetChartView(){chartZoom=1;chartPanX=0;chartPanY=0;updateChartTransform()}
+function bindChartPanZoom(){
+  const viewport=getEl('chartViewport'),stage=getEl('chartStage');
+  if(!viewport||!stage)return;
+  viewport.onwheel=(e)=>{e.preventDefault();const rect=viewport.getBoundingClientRect();const ox=e.clientX-rect.left-rect.width/2;const oy=e.clientY-rect.top-rect.height/2;setChartZoom(chartZoom+(e.deltaY<0?0.08:-0.08),ox,oy)};
+  stage.onpointerdown=(e)=>{
+    // onclick attr veya tıklanabilir sınıf taşıyan her SVG elementini panning'den muaf tut
+    let el=e.target;
+    while(el && el!==stage){
+      if(el.hasAttribute('onclick')||el.getAttribute('data-clickable')||
+         el.classList?.contains('chart-count')||el.classList?.contains('chart-hit')||
+         el.classList?.contains('venn-region-hotspot')||el.classList?.contains('venn-click-layer'))return;
+      el=el.parentElement;
+    }
+    isPanning=true;stage.classList.add('dragging');stage.setPointerCapture(e.pointerId);panStartX=e.clientX-chartPanX;panStartY=e.clientY-chartPanY
+  };
+  stage.onpointermove=(e)=>{if(!isPanning)return;chartPanX=e.clientX-panStartX;chartPanY=e.clientY-panStartY;updateChartTransform()};
+  stage.onpointerup=stage.onpointercancel=(e)=>{isPanning=false;stage.classList.remove('dragging');try{stage.releasePointerCapture(e.pointerId)}catch(_){}};
+}
+function bindChartCountClicks(){
+  const stage=getEl('chartStage');
+  if(!stage)return;
+  stage.querySelectorAll('.chart-count[data-mask]').forEach(el=>{
+    el.style.pointerEvents='all';
+    el.style.cursor='pointer';
+    el.onpointerdown=(e)=>{e.stopPropagation()};
+    el.onclick=(e)=>{e.preventDefault();e.stopPropagation();showVennRegionCount(Number(el.dataset.mask),Number(el.getAttribute('x')||0),Number(el.getAttribute('y')||0),false)};
+  });
+}
+function drawVenn(){
+  const n=cleanLists.length,W=cleanLists.length>=4?900:760,H=cleanLists.length>=4?680:520;
+  vennClickCircles=[];
+  let s=`<svg class="main-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${chartStyle()}<rect width="${W}" height="${H}" fill="${bg()}" rx="18"/>${titleSvg(W)}`;
+  if(n===2){
+    const r=150,c1=300,c2=460,cy=280;
+    vennClickCircles=[{i:0,x:c1,y:cy,r},{i:1,x:c2,y:cy,r}];
+    s+=`<circle cx="${c1}" cy="${cy}" r="${r}" fill="${cFill(0)}" stroke="${listColor(0)}" stroke-width="${sw()}"/>`;
+    s+=`<circle cx="${c2}" cy="${cy}" r="${r}" fill="${cFill(1)}" stroke="${listColor(1)}" stroke-width="${sw()}"/>`;
+    s+=labelText(c1,cy-r-18,displayName(0),listColor(0),0)+labelText(c2,cy-r-18,displayName(1),listColor(1),1);
+    s+=regionHotspot(c1-82,cy,1,62,92,false)+regionHotspot((c1+c2)/2,cy,3,72,105,false)+regionHotspot(c2+82,cy,2,62,92,false);
+    s+=countText(c1-82,cy,onlyInList(0).length,1);
+    s+=countText((c1+c2)/2,cy,regionCount(3),3);
+    s+=countText(c2+82,cy,onlyInList(1).length,2);
+  }else if(n===3){
+    const r=132,cx=380,cy=292,pts=[[cx,cy-98],[cx-98,cy+62],[cx+98,cy+62]];
+    vennClickCircles=pts.map((p,i)=>({i,x:p[0],y:p[1],r}));
+    pts.forEach((p,i)=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${cFill(i)}" stroke="${listColor(i)}" stroke-width="${sw()}"/>`);
+    s+=labelText(cx,cy-238,displayName(0),listColor(0),0)+labelText(cx-188,cy+188,displayName(1),listColor(1),1)+labelText(cx+188,cy+188,displayName(2),listColor(2),2);
+    const positions=[
+      [cx,cy-145,1],
+      [cx-142,cy+100,2],
+      [cx+142,cy+100,4],
+      [cx-58,cy-20,3],
+      [cx+58,cy-20,5],
+      [cx,cy+84,6],
+      [cx,cy+18,7]
+    ];
+    positions.forEach(p=>s+=regionHotspot(p[0],p[1],p[2],p[2]===7?44:54,p[2]===7?34:48,false));
+    positions.forEach(p=>s+=countText(p[0],p[1],regionCount(p[2]),p[2]));
+  }else{
+    const cx=W/2,cy=H/2+10,r=Math.max(105,165-(n-4)*8),orbit=105;
+    const centers=[];
+    for(let i=0;i<n;i++){
+      const a=2*Math.PI*i/n-Math.PI/2;
+      const x=cx+orbit*Math.cos(a),y=cy+orbit*Math.sin(a);
+      centers.push([x,y]);
+      s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${cFill(i)}" stroke="${listColor(i)}" stroke-width="${sw()}"/>`;
+    }
+    vennClickCircles=centers.map((p,i)=>({i,x:p[0],y:p[1],r}));
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+      const x=(centers[i][0]+centers[j][0])/2, y=(centers[i][1]+centers[j][1])/2;
+      s+=regionHotspot(x,y,(1<<i)|(1<<j),38,38,true);
+    }
+    if(n<=5){
+      for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++){
+        const x=(centers[i][0]+centers[j][0]+centers[k][0])/3, y=(centers[i][1]+centers[j][1]+centers[k][1])/3;
+        s+=regionHotspot(x,y,(1<<i)|(1<<j)|(1<<k),26,26,true);
+      }
+    }
+    for(let i=0;i<n;i++){
+      const a=2*Math.PI*i/n-Math.PI/2;
+      const labelX=cx+(orbit+r+32)*Math.cos(a), labelY=cy+(orbit+r+32)*Math.sin(a);
+      const countX=cx+(orbit+r*.72)*Math.cos(a), countY=cy+(orbit+r*.72)*Math.sin(a);
+      s+=labelText(labelX,labelY,displayName(i),listColor(i),i);
+      s+=countText(countX,countY,onlyInList(i).length,1<<i,Number(visualOpt('countSize','15'))-1);
+    }
+    s+=countText(cx,cy,allCommon().length,(1<<n)-1,Number(visualOpt('countSize','15'))+2);
+  }
+  s+=vennClickLayer(W,H);
+  s+='</svg>';setSVG(s)
+}
+function drawUpset(){const n=cleanLists.length,regs=allRegions.filter(r=>r.count>0).sort((a,b)=>b.count-a.count);const cell=34,left=130,top=52,barH=155,W=Math.max(760,left+regs.length*cell+50),H=top+barH+n*34+60,max=Math.max(1,...regs.map(r=>r.count));let s=`<svg class="main-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${chartStyle()}<rect width="${W}" height="${H}" fill="${bg()}" rx="18"/>${titleSvg(W)}`;const showPct=document.getElementById('optShowPercents')?.checked;const total=allUnique().length||1;regs.forEach((r,k)=>{const x=left+k*cell+17,h=r.count/max*(barH-15),y=top+barH-h;const pct=((r.count/total)*100).toFixed(1)+'%';s+=`<rect x="${x-9}" y="${y}" width="18" height="${h}" rx="4" fill="${listColor(r.inc.length===1?r.inc[0]:0)}" opacity="${fo()}" stroke="${textColor()}" stroke-opacity=".25" stroke-width="${sw()}" onclick="showRegionInFilter(${r.mask})" style="cursor:pointer"/>${countVisible(r.mask)?`<text class="chart-count" x="${x}" y="${showPct?y-14:y-5}" text-anchor="middle" fill="${textColor()}" font-size="10" font-weight="800" onclick="showRegionInFilter(${r.mask})" style="cursor:pointer">${displayCount(r.count)}</text>${showPct?`<text class="chart-count" x="${x}" y="${y-4}" text-anchor="middle" fill="${textColor()}" font-size="8" font-weight="600">${pct}</text>`:''}`:``}`});const mt=top+barH+16;cleanLists.forEach((l,i)=>{const y=mt+i*34+17;s+=`<text class="chart-label" x="${left-10}" y="${y+4}" text-anchor="end" fill="${listColor(i)}" font-size="11" font-weight="800" onclick="showListInFilter(${i})" style="cursor:pointer">${esc(displayName(i))} (${l.items.length})</text>`});regs.forEach((r,k)=>{const x=left+k*cell+17;cleanLists.forEach((_,i)=>{const y=mt+i*34+17,active=(r.mask>>i)&1;s+=`<circle cx="${x}" cy="${y}" r="7" fill="${active?listColor(i):'#7c879f'}" opacity="${active?Math.max(fo(),.25):.25}" stroke="${active?textColor():'none'}" stroke-opacity=".25" stroke-width="${active?sw():0}" onclick="showRegionInFilter(${r.mask})" style="cursor:pointer"/>`});const ys=[];cleanLists.forEach((_,i)=>{if((r.mask>>i)&1)ys.push(mt+i*34+17)});if(ys.length>1)s+=`<line x1="${x}" x2="${x}" y1="${Math.min(...ys)}" y2="${Math.max(...ys)}" stroke="${textColor()}" stroke-width="${Math.max(1,sw())}" opacity=".6" onclick="showRegionInFilter(${r.mask})" style="cursor:pointer"/>`});s+=`</svg>`;setSVG(s)}
+function drawHeatmap(){const n=cleanLists.length,cell=72,pad=150,W=pad+n*cell+35,H=pad+n*cell+45;let s=`<svg class="main-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${chartStyle()}<rect width="${W}" height="${H}" fill="${bg()}" rx="18"/>${titleSvg(W)}`;const showPct=document.getElementById('optShowPercents')?.checked;cleanLists.forEach((l,i)=>{s+=`<text class="chart-label" x="${pad+i*cell+cell/2}" y="${pad-12}" text-anchor="middle" fill="${listColor(i)}" font-size="11" font-weight="800" onclick="showListInFilter(${i})" style="cursor:pointer">${esc(l.name)}</text><text class="chart-label" x="${pad-8}" y="${pad+i*cell+cell/2+4}" text-anchor="end" fill="${listColor(i)}" font-size="11" font-weight="800" onclick="showListInFilter(${i})" style="cursor:pointer">${esc(displayName(i))}</text>`});for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x=pad+j*cell,y=pad+i*cell;const val=i===j?1:jaccard(i,j),cnt=i===j?cleanLists[i].items.length:pairInter(i,j).length;const clickFn=i===j?`showListInFilter(${i})`:`showPairInFilter(${i},${j})`;s+=`<rect x="${x+1}" y="${y+1}" width="${cell-2}" height="${cell-2}" rx="6" fill="${i===j?listColor(i):listColor(0)}" opacity="${i===j?.65:.08+val*.72}" stroke="${mutedColor()}" stroke-opacity=".45" stroke-width="${sw()}" onclick="${clickFn}" style="cursor:pointer"/><text class="chart-count" x="${x+cell/2}" y="${y+cell/2-(showPct?4:0)}" text-anchor="middle" fill="#fff" font-size="13" font-weight="900" style="paint-order:stroke;stroke:#000;stroke-width:2px;pointer-events:none">${displayCount(cnt)}</text>${showPct?`<text class="chart-count" x="${x+cell/2}" y="${y+cell/2+13}" text-anchor="middle" fill="#fff" font-size="9" style="paint-order:stroke;stroke:#000;stroke-width:2px;pointer-events:none">${i===j?'100':(val*100).toFixed(0)}%</text>`:''}`}s+=`</svg>`;setSVG(s)}
+function drawPairwise(){const pairs=[];for(let i=0;i<cleanLists.length;i++){pairs.push({name:`Sadece ${displayName(i)}`,cnt:onlyInList(i).length,items:onlyInList(i),color:listColor(i),only:true,i,j:i});for(let j=i+1;j<cleanLists.length;j++)pairs.push({name:`${displayName(i)} ∩ ${displayName(j)}`,cnt:pairInter(i,j).length,items:pairInter(i,j),color:listColor(0),i,j})}pairs.sort((a,b)=>b.cnt-a.cnt);const W=760,row=31,H=70+pairs.length*row,max=Math.max(1,...pairs.map(p=>p.cnt)),left=220,bw=410;let s=`<svg class="main-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${chartStyle()}<rect width="${W}" height="${H}" fill="${bg()}" rx="18"/>${titleSvg(W)}`;const showPct=document.getElementById('optShowPercents')?.checked;const total=allUnique().length||1;pairs.forEach((p,k)=>{const y=55+k*row,w=p.cnt/max*bw;const pct=((p.cnt/total)*100).toFixed(1)+'%';const clickFn=p.only?`showListInFilter(${p.i})`:`showPairInFilter(${p.i},${p.j})`;s+=`<text class="chart-label" x="${left-8}" y="${y+18}" text-anchor="end" fill="${p.only?p.color:textColor()}" font-size="11" font-weight="700" onclick="${clickFn}" style="cursor:pointer">${esc(p.name)}</text><rect x="${left}" y="${y+5}" width="${Math.max(3,w)}" height="20" rx="5" fill="${p.color}" opacity="${p.only?Math.max(.25,fo()):fo()}" stroke="${textColor()}" stroke-opacity=".25" stroke-width="${sw()}" onclick="${clickFn}" style="cursor:pointer"/><text class="chart-count" x="${left+w+8}" y="${y+20}" fill="${textColor()}" font-size="11" font-weight="800" onclick="${clickFn}" style="cursor:pointer">${displayCount(p.cnt)}${showPct?` (${pct})`:''}</text>`});s+='</svg>';setSVG(s)}
+function drawFlower(){const n=cleanLists.length,W=760,H=520,cx=380,cy=275,core=62,dist=138;let s=`<svg class="main-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${chartStyle()}<rect width="${W}" height="${H}" fill="${bg()}" rx="18"/>${titleSvg(W)}`;for(let i=0;i<n;i++){const a=2*Math.PI*i/n-Math.PI/2,px=cx+dist*Math.cos(a),py=cy+dist*Math.sin(a),rot=a*180/Math.PI+90;s+=`<ellipse cx="${px}" cy="${py}" rx="115" ry="56" fill="${cFill(i)}" stroke="${listColor(i)}" stroke-width="${sw()}" transform="rotate(${rot},${px},${py})" onclick="showListInFilter(${i})" style="cursor:pointer"/>`;s+=labelText(cx+(dist+92)*Math.cos(a),cy+(dist+92)*Math.sin(a)-7,displayName(i),listColor(i));s+=countText(cx+(dist+92)*Math.cos(a),cy+(dist+92)*Math.sin(a)+12,onlyInList(i).length,1<<i,13)}s+=`<circle cx="${cx}" cy="${cy}" r="${core}" fill="rgba(255,255,255,.10)" stroke="${textColor()}" stroke-opacity=".7" stroke-width="${sw()}" onclick="showAllCommonInFilter()" style="cursor:pointer"/><text class="chart-label" x="${cx}" y="${cy-10}" text-anchor="middle" fill="${textColor()}" font-size="11" font-weight="800" onclick="showAllCommonInFilter()" style="cursor:pointer">Tüm Ortak</text>`+countText(cx,cy+12,allCommon().length,(1<<n)-1,17);s+='</svg>';setSVG(s)}
+function drawEdwards(){const n=cleanLists.length,W=760,H=520,cx=380,cy=280;let s=`<svg class="main-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${chartStyle()}<rect width="${W}" height="${H}" fill="${bg()}" rx="18"/>${titleSvg(W)}`;for(let i=0;i<n;i++){const r=185-i*18,rot=i*180/n;s+=`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${75+i*12}" fill="${cFill(i)}" stroke="${listColor(i)}" stroke-width="${sw()}" transform="rotate(${rot},${cx},${cy})"/>`;const a=2*Math.PI*i/n-Math.PI/2;s+=labelText(cx+250*Math.cos(a),cy+205*Math.sin(a),displayName(i),listColor(i))}s+=countText(cx,cy,allCommon().length,(1<<n)-1,18);s+=`</svg>`;setSVG(s)}
+function selectRegion(mask){const r=allRegions.find(x=>x.mask===mask)||{label:'Seçili bölge',items:exactRegion(mask),count:exactRegion(mask).length};showResult(`${r.label} — ${r.count} eleman`,r.items);const searchTabBtn=document.querySelector('.tab[onclick="openTab(\'search\',this)"]');if(searchTabBtn){openTab('search',searchTabBtn);setTimeout(()=>{const box=getEl('filterOutput');if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'})},80)}}
+function showResult(label,items){lastSelectedLabel=label;lastSelected=Array.isArray(items)?items:[];document.getElementById('resultTitle').textContent=label;document.getElementById('chips').innerHTML=lastSelected.length?lastSelected.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="hint">Bu bölgede eleman yok.</span>';document.getElementById('resultPanel').classList.remove('hidden');updateFilterOutput(label,lastSelected)}
+function updateFilterOutput(label,items){const box=getEl('filterOutput');if(!box)return;const clean=(Array.isArray(items)?items:[]).map(x=>String(x??'')).filter(x=>x.trim()!=='');box.innerHTML=`<div class="option-card"><b style="color:var(--accent-2)">Filtre sonucu:</b> ${esc(label||'')}<br><span class="hint">${clean.length} madde seçili. Grafikteki sayılara tıkladığınızda bu liste de güncellenir.</span><div style="max-height:180px;overflow:auto;margin-top:8px">${clean.length?clean.map(x=>`<span class="chip">${esc(x)}</span>`).join(''):'<span class="hint">Madde yok.</span>'}</div></div>`}
+function closeResult(){document.getElementById('resultPanel').classList.add('hidden')}
+function showList(i){showResult(`${displayName(i)} — ${cleanLists[i].items.length} eleman`,cleanLists[i].items)}function showOnly(i){showResult(`Sadece ${displayName(i)} — ${onlyInList(i).length} eleman`,onlyInList(i))}function showPair(i,j){showResult(`${displayName(i)} ∩ ${displayName(j)} — ${pairInter(i,j).length} eleman`,pairInter(i,j))}
+
+// Grafik tıklamalarında Filter sekmesine yönlendirip aşağıda kesişim göster
+function _switchToFilterAndShow(label, items){
+  showResult(label, items);
+  const searchTabBtn=document.querySelector('.tab[onclick="openTab(\'search\',this)"]');
+  if(searchTabBtn){openTab('search',searchTabBtn);setTimeout(()=>{const box=getEl('filterOutput');if(box)box.scrollIntoView({behavior:'smooth',block:'nearest'})},80)}
+}
+function showRegionInFilter(mask){
+  const r=allRegions.find(x=>x.mask===mask)||{label:maskLabel(mask),items:exactRegion(mask)};
+  _switchToFilterAndShow(`${r.label} — ${r.items.length} eleman`, r.items);
+}
+function showListInFilter(i){
+  _switchToFilterAndShow(`${displayName(i)} — ${cleanLists[i].items.length} eleman`, cleanLists[i].items);
+}
+function showPairInFilter(i,j){
+  const items=pairInter(i,j);
+  _switchToFilterAndShow(`${displayName(i)} ∩ ${displayName(j)} — ${items.length} eleman`, items);
+}
+function showAllCommonInFilter(){
+  const items=allCommon();
+  _switchToFilterAndShow(`Tüm listelerde ortak — ${items.length} eleman`, items);
+}
+function ensureAnalysis(){if(!cleanLists.length)renderAll(false);return cleanLists.length>=2}
+function updateFilterListSelect(){const sel=document.getElementById('filterListSelect');if(!sel)return;const current=sel.value;sel.innerHTML=Array.from({length:listCount},(_,i)=>`<option value="${i}">${esc(document.getElementById('name-'+i)?.value||`Liste ${i+1}`)}</option>`).join('');if(current!==''&&sel.querySelector(`option[value="${current}"]`))sel.value=current}
+function itemMembershipRows(){if(!ensureAnalysis())return[];const rows=new Map();cleanLists.forEach((l,i)=>{l.keys.forEach((k,idx)=>{if(!rows.has(k))rows.set(k,{key:k,item:l.items[idx],lists:[]});rows.get(k).lists.push(i)})});return[...rows.values()].map(r=>({...r,count:r.lists.length,listNames:r.lists.map(i=>displayName(i))})).sort((a,b)=>String(a.item).localeCompare(String(b.item),'tr'))}
+function itemsByMembership(mode,k){const rows=itemMembershipRows();return rows.filter(r=>mode==='exact'?r.count===k:mode==='atleast'?r.count>=k:r.count<=k).map(r=>r.item)}
+function showAllUnique(){if(!ensureAnalysis())return;showResult(`Tüm benzersiz elemanlar — ${allUnique().length}`,allUnique())}
+function showAllCommon(){if(!ensureAnalysis())return;showResult(`Tüm listelerde ortak — ${allCommon().length}`,allCommon())}
+function showItemsInExactlyKLists(k){if(!ensureAnalysis())return;const items=itemsByMembership('exact',k);showResult(`Tam olarak ${k} listede geçenler — ${items.length}`,items)}
+function showItemsInAtLeastKLists(k){if(!ensureAnalysis())return;const items=itemsByMembership('atleast',k);showResult(`En az ${k} listede geçenler — ${items.length}`,items)}
+function showItemsInAtMostKLists(k){if(!ensureAnalysis())return;const items=itemsByMembership('atmost',k);showResult(`En fazla ${k} listede geçenler — ${items.length}`,items)}
+function applyMembershipFilter(){const mode=document.getElementById('membershipMode')?.value||'exact';const k=Math.max(1,Math.min(cleanLists.length||8,Number(document.getElementById('membershipK')?.value||1)));if(mode==='exact')showItemsInExactlyKLists(k);else if(mode==='atleast')showItemsInAtLeastKLists(k);else showItemsInAtMostKLists(k)}
+function applyListFilter(){if(!ensureAnalysis())return;const i=Number(document.getElementById('filterListSelect')?.value||0),mode=document.getElementById('filterListMode')?.value||'all';const rows=itemMembershipRows();let items=[],title='';if(mode==='all'){items=cleanLists[i].items;title=`${displayName(i)} listesindeki tüm elemanlar`}else if(mode==='only'){items=onlyInList(i);title=`Sadece ${displayName(i)} listesinde olanlar`}else if(mode==='shared'){items=rows.filter(r=>r.lists.includes(i)&&r.count>1).map(r=>r.item);title=`${displayName(i)} listesinde olup başka listede de olanlar`}else{items=rows.filter(r=>!r.lists.includes(i)).map(r=>r.item);title=`${displayName(i)} listesinde olmayanlar`}showResult(`${title} — ${items.length}`,items.sort(localeSort))}
+function showRegionsBySetSize(k){if(!ensureAnalysis())return;const rows=allRegions.filter(r=>r.inc.length===k);const lines=rows.map(r=>`${r.label}: ${r.count}${r.items.length?' → '+r.items.join(', '):''}`);showResult(`${k}'li kesin bölgeler — ${rows.length} bölge`,lines)}
+function showRegionsAtLeastSize(k){if(!ensureAnalysis())return;const rows=allRegions.filter(r=>r.inc.length>=k);const lines=rows.map(r=>`${r.label}: ${r.count}${r.items.length?' → '+r.items.join(', '):''}`);showResult(`${k}+ kesin kesişim bölgeleri — ${rows.length} bölge`,lines)}
+function showNonEmptyRegions(){if(!ensureAnalysis())return;const rows=allRegions.filter(r=>r.count>0);showResult(`Dolu tüm kesin bölgeler — ${rows.length}`,rows.map(r=>`${r.label}: ${r.count} → ${r.items.join(', ')}`))}
+function showEmptyRegions(){if(!ensureAnalysis())return;const rows=allRegions.filter(r=>r.count===0);showResult(`Boş kesin bölgeler — ${rows.length}`,rows.map(r=>`${r.label}: 0`))}
+function duplicateRows(){if(!ensureAnalysis())return[];const out=[];cleanLists.forEach(l=>{const counts=new Map();parseItems(getRawLists()[l.idx]?.raw||'').forEach(v=>{const k=norm(v);if(k)counts.set(k,(counts.get(k)||0)+1)});counts.forEach((c,k)=>{if(c>1)out.push({list:l.name,item:keyToDisplayMap().get(k)||k,count:c})})});return out}
+function showDuplicatesReport(){const rows=duplicateRows();showResult('Tekrarlı Elemanlar',rows.length?rows.map(r=>`${r.list}: ${r.item} (${r.count} kez)`):['Tekrarlı eleman bulunmadı.'])}
+function searchItem(q){q=norm(q||'');const res=document.getElementById('searchResult');if(!q||!cleanLists.length){res.innerHTML='';return}const rows=itemMembershipRows().filter(r=>r.key.includes(q)||String(r.item).toLowerCase().includes(q));res.innerHTML=rows.length?`<b style="color:var(--accent-2)">Bulundu (${rows.length}):</b><br>${rows.slice(0,30).map(r=>`• ${esc(r.item)} <span style="color:var(--muted)">(${r.listNames.map(esc).join(', ')})</span>`).join('<br>')}${rows.length>30?'<br>…':''}`:`<span style="color:var(--danger)">Bulunamadı.</span>`}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function csvEscape(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function downloadFile(name,text,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function downloadIntersectionsCSV(){if(!allRegions.length)renderAll(false);const rows=[['Region','Count','Items']].concat(allRegions.map(r=>[r.label,r.count,r.items.join('; ')]));downloadFile('vennlab-kesisimler.csv',rows.map(r=>r.map(csvEscape).join(',')).join('\n'),'text/csv;charset=utf-8')}
+function safeSheetName(name){
+  return String(name||'Filtre').replace(/[\\/?*\[\]:]/g,' ').slice(0,31).trim()||'Filtre';
+}
+function selectedItemsOnly(){
+  return Array.isArray(lastSelected)?lastSelected.map(x=>String(x??'')).filter(x=>x.trim()!==''):[];
+}
+function downloadSelectedExcel(){
+  const items=selectedItemsOnly();
+  if(!items.length){alert('İndirilecek filtre sonucu yok. Önce Filter sekmesinden bir filtre uygulayın.');return}
+  const ws=XLSX.utils.aoa_to_sheet(items.map(x=>[x]));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,safeSheetName(lastSelectedLabel));
+  XLSX.writeFile(wb,'vennlab-filtre-sonucu.xlsx',{compression:true});
+}
+function downloadSelectedCSV(){
+  const items=selectedItemsOnly();
+  if(!items.length){alert('İndirilecek filtre sonucu yok. Önce Filter sekmesinden bir filtre uygulayın.');return}
+  downloadFile('vennlab-filtre-sonucu.csv',items.map(x=>csvEscape(x)).join('\n'),'text/csv;charset=utf-8');
+}
+function downloadSelectedTXT(){
+  const items=selectedItemsOnly();
+  if(!items.length){alert('İndirilecek filtre sonucu yok. Önce Filter sekmesinden bir filtre uygulayın.');return}
+  downloadFile('vennlab-filtre-sonucu.txt',items.join('\n'),'text/plain;charset=utf-8');
+}
+function downloadSelectedJSON(){downloadFile('vennlab-secili-bolge.json',JSON.stringify(selectedItemsOnly(),null,2),'application/json;charset=utf-8')}
+function downloadMembershipCSV(){const rows=[['Item','List count','Lists']].concat(itemMembershipRows().map(r=>[r.item,r.count,r.listNames.join('; ')]));downloadFile('vennlab-eleman-liste-matrisi.csv',rows.map(r=>r.map(csvEscape).join(',')).join('\n'),'text/csv;charset=utf-8')}
+function downloadRegionSummaryCSV(){if(!ensureAnalysis())return;const rows=[['Region','Set count','Count','Items']].concat(allRegions.map(r=>[r.label,r.inc.length,r.count,r.items.join('; ')]));downloadFile('vennlab-bolge-ozeti.csv',rows.map(r=>r.map(csvEscape).join(',')).join('\n'),'text/csv;charset=utf-8')}
+function downloadDuplicateCSV(){const rows=[['List','Item','Repeat count']].concat(duplicateRows().map(r=>[r.list,r.item,r.count]));downloadFile('vennlab-tekrarli-elemanlar.csv',rows.map(r=>r.map(csvEscape).join(',')).join('\n'),'text/csv;charset=utf-8')}
+function downloadAllResultsJSON(){if(!ensureAnalysis())return;const data={lists:cleanLists.map((l,i)=>({name:displayName(i),count:l.items.length,items:l.items})),uniqueCount:allUnique().length,allCommon:allCommon(),membership:itemMembershipRows().map(r=>({item:r.item,listCount:r.count,lists:r.listNames})),regions:allRegions.map(r=>({region:r.label,setCount:r.inc.length,count:r.count,items:r.items})),duplicates:duplicateRows()};downloadFile('vennlab-tum-analiz.json',JSON.stringify(data,null,2),'application/json;charset=utf-8')}
+function copySelected(){navigator.clipboard?.writeText(lastSelected.join('\n'));alert('Seçili elemanlar panoya kopyalandı.')}
+function downloadSVG(){
+  const svg=getSvgForExport();if(!svg)return;
+  const settings=exportSettings();
+  const copy=svg.cloneNode(true);
+  copy.setAttribute('width',settings.width);
+  copy.setAttribute('height',settings.height);
+  copy.setAttribute('preserveAspectRatio','xMidYMid meet');
+  downloadFile('vennlab-export.svg',new XMLSerializer().serializeToString(copy),'image/svg+xml');
+}
+function exportSettings(){
+  const svg=document.querySelector('#canvas svg');
+  const vb=svg&&svg.viewBox&&svg.viewBox.baseVal;
+  const baseW=(vb&&vb.width)||1200,baseH=(vb&&vb.height)||800;
+  const wEl=getEl('exportWidth'),hEl=getEl('exportHeight'),dEl=getEl('exportDpi');
+  let width=Number(wEl?.value)||2400;
+  let height=Number(hEl?.value)||Math.round(width*baseH/baseW);
+  let dpi=Number(dEl?.value)||300;
+  width=clamp(Math.round(width),300,12000);
+  height=clamp(Math.round(height),300,12000);
+  dpi=clamp(Math.round(dpi),72,2400);
+  if(wEl)wEl.value=width;if(hEl)hEl.value=height;if(dEl)dEl.value=dpi;
+  return{width,height,dpi,baseW,baseH};
+}
+function getSvgForExport(){const svg=document.querySelector('#canvas svg');if(!svg){alert('Önce grafik oluşturun.');return null}return svg}
+function serializeSvgForExport(){
+  const svg=getSvgForExport();if(!svg)return null;
+  const settings=exportSettings();
+  const copy=svg.cloneNode(true);
+  copy.setAttribute('width',settings.baseW);
+  copy.setAttribute('height',settings.baseH);
+  copy.setAttribute('preserveAspectRatio','xMidYMid meet');
+  return{raw:new XMLSerializer().serializeToString(copy),settings};
+}
+function svgToCanvas(background=null){return new Promise((resolve,reject)=>{const pack=serializeSvgForExport();if(!pack)return reject(new Error('SVG bulunamadı'));const {raw,settings}=pack;const url=URL.createObjectURL(new Blob([raw],{type:'image/svg+xml;charset=utf-8'}));const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');canvas.width=settings.width;canvas.height=settings.height;const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';if(background){ctx.fillStyle=background;ctx.fillRect(0,0,canvas.width,canvas.height)}const scale=Math.min(canvas.width/settings.baseW,canvas.height/settings.baseH);const dw=settings.baseW*scale,dh=settings.baseH*scale;const dx=(canvas.width-dw)/2,dy=(canvas.height-dh)/2;ctx.drawImage(img,dx,dy,dw,dh);URL.revokeObjectURL(url);resolve({canvas,settings})};img.onerror=err=>{URL.revokeObjectURL(url);reject(err)};img.src=url})}
+function canvasToBlob(canvas,type='image/png',quality=.95){return new Promise(resolve=>canvas.toBlob(resolve,type,quality))}
+function crc32(bytes){let c=~0;for(let i=0;i<bytes.length;i++){c^=bytes[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1))}return(~c)>>>0}
+function pngDpiChunk(dpi){
+  const ppm=Math.round(Number(dpi)/0.0254);
+  const chunk=new Uint8Array(21);
+  const dv=new DataView(chunk.buffer);
+  dv.setUint32(0,9,false);
+  chunk.set([0x70,0x48,0x59,0x73],4); 
+  dv.setUint32(8,ppm,false);
+  dv.setUint32(12,ppm,false);
+  chunk[16]=1; 
+  dv.setUint32(17,crc32(chunk.slice(4,17)),false);
+  return chunk;
+}
+function insertPngDpi(blob,dpi){
+  return blob.arrayBuffer().then(buf=>{
+    const data=new Uint8Array(buf);
+    const chunks=[];
+    chunks.push(data.slice(0,33)); 
+    const phys=pngDpiChunk(dpi);
+    chunks.push(phys);
+    let pos=33;
+    while(pos<data.length){
+      const len=(data[pos]<<24)|(data[pos+1]<<16)|(data[pos+2]<<8)|data[pos+3];
+      const type=String.fromCharCode(data[pos+4],data[pos+5],data[pos+6],data[pos+7]);
+      const total=12+len;
+      if(type!=='pHYs')chunks.push(data.slice(pos,pos+total));
+      pos+=total;
+    }
+    const size=chunks.reduce((a,c)=>a+c.length,0);
+    const out=new Uint8Array(size);
+    let o=0;chunks.forEach(c=>{out.set(c,o);o+=c.length});
+    return new Blob([out],{type:'image/png'});
+  });
+}
+function makeJfifDpiSegment(dpi){
+  const seg=new Uint8Array(18);
+  seg[0]=0xFF;seg[1]=0xE0;seg[2]=0x00;seg[3]=0x10;
+  seg.set([0x4A,0x46,0x49,0x46,0x00],4); 
+  seg[9]=0x01;seg[10]=0x01;seg[11]=0x01; 
+  seg[12]=(dpi>>8)&255;seg[13]=dpi&255;seg[14]=(dpi>>8)&255;seg[15]=dpi&255;
+  seg[16]=0;seg[17]=0;
+  return seg;
+}
+function patchJpegDpi(blob,dpi){
+  return blob.arrayBuffer().then(buf=>{
+    const a=new Uint8Array(buf);
+    for(let i=2;i<Math.min(a.length-16,1024);){
+      if(a[i]!==0xFF)break;
+      const marker=a[i+1],len=(a[i+2]<<8)+a[i+3];
+      if(marker===0xE0&&a[i+4]===0x4A&&a[i+5]===0x46&&a[i+6]===0x49&&a[i+7]===0x46){
+        a[i+11]=1;a[i+12]=(dpi>>8)&255;a[i+13]=dpi&255;a[i+14]=(dpi>>8)&255;a[i+15]=dpi&255;
+        return new Blob([a],{type:'image/jpeg'});
+      }
+      i+=2+len;
+    }
+    const seg=makeJfifDpiSegment(dpi);
+    const out=new Uint8Array(a.length+seg.length);
+    out.set(a.slice(0,2),0);
+    out.set(seg,2);
+    out.set(a.slice(2),2+seg.length);
+    return new Blob([out],{type:'image/jpeg'});
+  });
+}
+async function downloadRaster(name,type,quality=.95,forceBg=null){try{const {canvas,settings}=await svgToCanvas(forceBg);let blob=await canvasToBlob(canvas,type,quality);if(!blob){alert('Bu tarayıcı bu formatı doğrudan oluşturamadı.');return}if(type==='image/png')blob=await insertPngDpi(blob,settings.dpi);if(type==='image/jpeg')blob=await patchJpegDpi(blob,settings.dpi);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){alert('Dışa aktarma sırasında hata oluştu: '+e.message)}}
+function downloadPNG(){const s=exportSettings();downloadRaster(`vennlab-${s.width}x${s.height}-${s.dpi}dpi.png`,'image/png',1,null)}
+function downloadJPEG(){const s=exportSettings();downloadRaster(`vennlab-${s.width}x${s.height}-${s.dpi}dpi.jpeg`,'image/jpeg',.96,bg())}
+function canvasToTIFFBlob(canvas,dpi=300){const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d');const rgba=ctx.getImageData(0,0,w,h).data;const pixelBytes=w*h*3;const entries=13;const ifdOffset=8;const ifdSize=2+entries*12+4;let dataOffset=ifdOffset+ifdSize;function align2(x){return x%2?x+1:x}dataOffset=align2(dataOffset);const bitsOffset=dataOffset;dataOffset=align2(bitsOffset+6);const xResOffset=dataOffset;dataOffset=align2(xResOffset+8);const yResOffset=dataOffset;dataOffset=align2(yResOffset+8);const imageOffset=dataOffset;const total=imageOffset+pixelBytes;const buf=new ArrayBuffer(total);const dv=new DataView(buf);let pos=0;function u16(v){dv.setUint16(pos,v,true);pos+=2}function u32(v){dv.setUint32(pos,v,true);pos+=4}dv.setUint8(0,0x49);dv.setUint8(1,0x49);dv.setUint16(2,42,true);dv.setUint32(4,ifdOffset,true);pos=ifdOffset;u16(entries);function tag(id,type,count,value){u16(id);u16(type);u32(count);u32(value)}tag(256,4,1,w);tag(257,4,1,h);tag(258,3,3,bitsOffset);tag(259,3,1,1);tag(262,3,1,2);tag(273,4,1,imageOffset);tag(277,3,1,3);tag(278,4,1,h);tag(279,4,1,pixelBytes);tag(282,5,1,xResOffset);tag(283,5,1,yResOffset);tag(284,3,1,1);tag(296,3,1,2);u32(0);dv.setUint16(bitsOffset,8,true);dv.setUint16(bitsOffset+2,8,true);dv.setUint16(bitsOffset+4,8,true);dv.setUint32(xResOffset,dpi,true);dv.setUint32(xResOffset+4,1,true);dv.setUint32(yResOffset,dpi,true);dv.setUint32(yResOffset+4,1,true);let p=imageOffset;for(let i=0;i<rgba.length;i+=4){dv.setUint8(p++,rgba[i]);dv.setUint8(p++,rgba[i+1]);dv.setUint8(p++,rgba[i+2])}return new Blob([buf],{type:'image/tiff'})}
+async function downloadTIF(){try{const {canvas,settings}=await svgToCanvas(bg());const blob=canvasToTIFFBlob(canvas,settings.dpi);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`vennlab-${settings.width}x${settings.height}-${settings.dpi}dpi.tif`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){alert('TIF dışa aktarma sırasında hata oluştu: '+e.message)}}
+function toggleTheme(){document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';renderIfReady()}
+function saveProject(){const data={theme:document.documentElement.dataset.theme,paletteName,listCount,raw:getRawLists(),listStyles,opts:{trim:optTrim.checked,case:optCase.checked,turkish:optTurkish.checked,dup:optRemoveDup.checked,keep:optKeepOriginal.checked,delimiter:delimiter.value,viz:currentViz,title:chartTitle.value,showCounts:optShowCounts.checked,showPercents:getEl('optShowPercents')?optShowPercents.checked:false,countSingle:optCountSingle.checked,countPair:optCountPair.checked,countTriple:optCountTriple.checked,countMulti:optCountMulti.checked,customColors,white:optWhiteExport.checked,labels:optLabels.checked,hideAll:optHideAllText.checked,showTitle:optShowTitle.checked,fontFamily:fontFamily.value,fontSize:fontSize.value,countSize:countSize.value,fontWeight:fontWeight.value,fontStyle:fontStyle.value,fillOpacity:fillOpacity.value,strokeWidth:strokeWidth.value,useCustomColors:optUseCustomColors.checked,customBg:customBg.value,customText:customText.value,manualTitle:getEl('manualTitle')?.value||'',titleColor:getEl('titleColor')?.value||'#eef2ff',titleSize:getEl('titleSize')?.value||'18',labelColor:getEl('labelColor')?.value||'#ffffff',labelSize:getEl('labelSize')?.value||'12',countColor:getEl('countColor')?.value||'#ffffff',countFormat:getEl('countFormat')?.value||'',manualLabels:Array.from({length:listCount},(_,i)=>getEl('manualLabel-'+i)?.value||'')}};localStorage.setItem('vennlab-pro-project',JSON.stringify(data));alert('Proje tarayıcıya kaydedildi.')}
+function loadSavedProject(alertUser=true){const s=localStorage.getItem('vennlab-pro-project');if(!s)return;const d=JSON.parse(s);document.documentElement.dataset.theme=d.theme||'dark';paletteName=d.paletteName||'modern';colors=PALETTES[paletteName];listCount=d.listCount||3;renderListCards();(d.raw||[]).forEach((l,i)=>{if(document.getElementById('name-'+i)){document.getElementById('name-'+i).value=l.name;document.getElementById('list-'+i).value=l.raw}});if(d.opts){optTrim.checked=d.opts.trim;optCase.checked=d.opts.case;optTurkish.checked=d.opts.turkish;optRemoveDup.checked=d.opts.dup;optKeepOriginal.checked=d.opts.keep;delimiter.value=d.opts.delimiter;currentViz=d.opts.viz||'venn';chartTitle.value=d.opts.title||'';optShowCounts.checked=d.opts.showCounts!==false;if(getEl('optShowPercents'))optShowPercents.checked=!!d.opts.showPercents;if(getEl('optCountSingle'))optCountSingle.checked=d.opts.countSingle!==false;if(getEl('optCountPair'))optCountPair.checked=d.opts.countPair!==false;if(getEl('optCountTriple'))optCountTriple.checked=d.opts.countTriple!==false;if(getEl('optCountMulti'))optCountMulti.checked=d.opts.countMulti!==false;if(Array.isArray(d.opts.customColors))customColors=d.opts.customColors;if(Array.isArray(d.listStyles))listStyles=d.listStyles;optWhiteExport.checked=!!d.opts.white;optLabels.checked=d.opts.labels!==false;if(getEl('optHideAllText'))optHideAllText.checked=!!d.opts.hideAll;if(getEl('optShowTitle'))optShowTitle.checked=d.opts.showTitle!==false;if(getEl('fontFamily'))fontFamily.value=d.opts.fontFamily||fontFamily.value;if(getEl('fontSize'))fontSize.value=d.opts.fontSize||fontSize.value;if(getEl('countSize'))countSize.value=d.opts.countSize||countSize.value;if(getEl('fontWeight'))fontWeight.value=d.opts.fontWeight||fontWeight.value;if(getEl('fontStyle'))fontStyle.value=d.opts.fontStyle||fontStyle.value;if(getEl('fillOpacity'))fillOpacity.value=d.opts.fillOpacity||fillOpacity.value;if(getEl('strokeWidth'))strokeWidth.value=d.opts.strokeWidth||strokeWidth.value;if(getEl('optUseCustomColors'))optUseCustomColors.checked=!!d.opts.useCustomColors;if(getEl('customBg'))customBg.value=d.opts.customBg||customBg.value;if(getEl('customText'))customText.value=d.opts.customText||customText.value;if(getEl('manualTitle'))manualTitle.value=d.opts.manualTitle||'';if(getEl('titleColor'))titleColor.value=d.opts.titleColor||titleColor.value;if(getEl('titleSize'))titleSize.value=d.opts.titleSize||titleSize.value;if(getEl('labelColor'))labelColor.value=d.opts.labelColor||labelColor.value;if(getEl('labelSize'))labelSize.value=d.opts.labelSize||labelSize.value;if(getEl('countColor'))countColor.value=d.opts.countColor||countColor.value;if(getEl('countFormat'))countFormat.value=d.opts.countFormat||'';renderManualLabelEditor();(d.opts.manualLabels||[]).forEach((v,i)=>{const el=getEl('manualLabel-'+i);if(el)el.value=v});['fontSize','countSize','fillOpacity','strokeWidth','titleSize','labelSize'].forEach(id=>syncRange(id,id+'Val'));palette.value=paletteName}renderVizCards();renderListColorEditor();updateAllCounts();renderAll(false);if(alertUser)alert('Kayıt geri yüklendi.')}
+function resetProject(){if(!confirm('Tüm alanlar temizlensin mi?'))return;localStorage.removeItem('vennlab-pro-project');listCount=3;currentViz='venn';listStyles=[];customColors=[];renderVizCards();renderListCards();cleanLists=[];allRegions=[];document.getElementById('canvas').innerHTML='<div class="empty"><p>Veriler temizlendi.</p></div>';document.getElementById('metrics').innerHTML='';document.getElementById('report').innerHTML='<p>Henüz analiz yapılmadı.</p>';document.getElementById('intersectionTable').innerHTML='';closeResult()}
+function loadExample(){const ex=[['Yapay Zeka','Python\nMakine Öğrenmesi\nDerin Öğrenme\nVeri Seti\nModel\nGPU\nEtik\nRaporlama'],['Veri Bilimi','Python\nİstatistik\nVeri Seti\nModel\nPandas\nGörselleştirme\nRaporlama'],['Bilişim Güvenliği','Python\nAğ Güvenliği\nKriptografi\nEtik\nLog Analizi\nModel\nRisk'],['Robotik','Python\nSensör\nROS\nModel\nGPU\nKontrol\nGörselleştirme']];listCount=4;renderListCards();ex.forEach((e,i)=>{document.getElementById('name-'+i).value=e[0];document.getElementById('list-'+i).value=e[1]});updateAllCounts();renderAll()}
+function dragOver(e){e.preventDefault();dropZone.classList.add('drag')}function dragLeave(){dropZone.classList.remove('drag')}function dropFile(e){e.preventDefault();dropZone.classList.remove('drag');if(e.dataTransfer.files[0])processFile(e.dataTransfer.files[0])}function selectFile(e){if(e.target.files[0])processFile(e.target.files[0])}
+function processFile(file){const r=new FileReader();r.onload=e=>{excelWorkbook=XLSX.read(new Uint8Array(e.target.result),{type:'array'});sheetSelect.innerHTML=excelWorkbook.SheetNames.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');excelBox.style.display='flex';loadSheet(0)};r.readAsArrayBuffer(file)}function changeSheet(){loadSheet(+sheetSelect.value)}
+function loadSheet(idx){const ws=excelWorkbook.Sheets[excelWorkbook.SheetNames[idx]],aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});excelHeaders=(aoa[0]||[]).map((h,i)=>h?String(h):`Sütun ${i+1}`);excelRows=aoa.slice(1).map(r=>{const o={};excelHeaders.forEach((h,i)=>o[h]=String(r[i]??''));return o});preview.innerHTML=`<table><thead><tr>${excelHeaders.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${excelRows.slice(0,5).map(r=>`<tr>${excelHeaders.map(h=>`<td>${esc(r[h])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;assignBody.innerHTML=excelHeaders.map((h,i)=>`<tr><td><b>${esc(h)}</b></td><td>${esc(excelRows.slice(0,3).map(r=>r[h]).filter(Boolean).join(', '))}</td><td><select class="select" id="assign-${i}"><option value="">Kullanma</option>${Array.from({length:8},(_,k)=>`<option value="${k}" ${i===k?'selected':''}>Liste ${k+1}</option>`).join('')}</select></td></tr>`).join('')}
+function applyImport(){const existing=getRawLists();const assignments={};excelHeaders.forEach((h,i)=>{const v=document.getElementById('assign-'+i).value;if(v!==''){assignments[v]=assignments[v]||[];assignments[v].push(h)}});const keys=Object.keys(assignments);if(!keys.length){alert('En az bir sütun seçin.');return}listCount=Math.max(2,existing.length,Math.max(...keys.map(Number))+1);renderListCards();existing.forEach((l,i)=>{if(document.getElementById('name-'+i)){document.getElementById('name-'+i).value=l.name;document.getElementById('list-'+i).value=l.raw}});keys.forEach(k=>{const vals=new Set();assignments[k].forEach(col=>excelRows.forEach(r=>{const v=String(r[col]||'').trim();if(v)vals.add(v)}));const nameEl=document.getElementById('name-'+k), listEl=document.getElementById('list-'+k);if(nameEl)nameEl.value=assignments[k].join('+');if(listEl){const old=listEl.value.trim();const incoming=[...vals].join('\n');listEl.value=old?[old,incoming].filter(Boolean).join('\n'):incoming}});updateAllCounts();renderAll()}
+function trNormText(s){return String(s||'').toLowerCase().replace(/ı/g,'i').replace(/İ/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c')}
+function setCheckbox(id,val){const el=getEl(id);if(el)el.checked=!!val}
+function setSelectValue(id,val){const el=getEl(id);if(el)el.value=val}
+function setRangeValue(id,val){const el=getEl(id);if(el){el.value=val;syncRange(id,id+'Val')}}
+function applyPublicationStyle(){document.documentElement.dataset.theme='light';setCheckbox('optWhiteExport',true);setCheckbox('optUseCustomColors',true);customBg.value='#ffffff';customText.value='#111827';setSelectValue('fontFamily','Times New Roman, Times, serif');setRangeValue('fontSize',12);setRangeValue('countSize',14);setSelectValue('fontWeight','600');setSelectValue('fontStyle','normal');setPalette('academic');setCheckbox('optShowTitle',true);setCheckbox('optHideAllText',false)}
+function setDefaultVisuals(){
+  setCheckbox('optHideAllText',false);
+  setCheckbox('optShowTitle',true);
+  setCheckbox('optShowCounts',true);
+  setCheckbox('optShowPercents',false);
+  setCheckbox('optCountSingle',true);
+  setCheckbox('optCountPair',true);
+  setCheckbox('optCountTriple',true);
+  setCheckbox('optCountMulti',true);
+  setCheckbox('optLabels',true);
+  setCheckbox('optWhiteExport',false);
+  setCheckbox('optUseCustomColors',false);
+  setSelectValue('fontFamily','Inter, system-ui, sans-serif');
+  setRangeValue('fontSize',12);
+  setRangeValue('countSize',15);
+  setSelectValue('fontWeight','800');
+  setSelectValue('fontStyle','normal');
+  setRangeValue('fillOpacity',38);
+  setRangeValue('strokeWidth',3);
+  setRangeValue('titleSize',18);
+  setRangeValue('labelSize',12);
+  if(getEl('customBg'))customBg.value='#0f1117';
+  if(getEl('customText'))customText.value='#eef2ff';
+  if(getEl('titleColor'))titleColor.value='#eef2ff';
+  if(getEl('labelColor'))labelColor.value='#ffffff';
+  if(getEl('countColor'))countColor.value='#ffffff';
+  if(getEl('countFormat'))countFormat.value='';
+  setCheckbox('optCountSingle',true);
+  setCheckbox('optCountPair',true);
+  setCheckbox('optCountTriple',true);
+  setCheckbox('optCountMulti',true);
+  if(getEl('manualTitle'))manualTitle.value='';
+  if(getEl('chartTitle'))chartTitle.value='VennLab Pro Analizi';
+  clearManualLabels();
+  setPalette('modern');
+}
+function resetVisualSettings(){
+  setDefaultVisuals();
+  renderIfReady();
+  alert('Görsel ve yazı ayarları varsayılan değerlere döndürüldü. Veriler korunmuştur.');
+}
+function extractQuotedTitle(raw){let m=raw.match(/["“”']([^"“”']+)["“”']/);return m?m[1].trim():''}
+function extractTitle(raw,low){let q=extractQuotedTitle(raw);if(q)return q;let m=raw.match(/başlığ[ıiı]\s+(.+?)\s+(?:yap|olsun|olarak ayarla|ayarla)$/i);if(m)return m[1].trim();m=raw.match(/başlık\s+(.+?)\s+(?:yap|olsun|olarak ayarla|ayarla)$/i);if(m)return m[1].trim();return''}
+
+function openListSettings(i){
+  const modal=getEl('listSettingsModal');
+  if(!modal)return;
+  const st=listStyles[i]||{};
+  getEl('activeListIndex').value=i;
+  getEl('listSetDisplayName').value=st.displayName||document.getElementById('name-'+i)?.value||`Liste ${i+1}`;
+  getEl('listSetColor').value=listColor(i);
+  getEl('listSetLabelColor').value=st.labelColor||'#ffffff';
+  getEl('listSetLabelSize').value=st.labelSize||getEl('labelSize')?.value||12;
+  getEl('listSetFontFamily').value=st.fontFamily||getEl('fontFamily')?.value||'Inter, system-ui, sans-serif';
+  getEl('listSetFontWeight').value=st.fontWeight||getEl('fontWeight')?.value||'800';
+  getEl('listSetFontStyle').value=st.fontStyle||getEl('fontStyle')?.value||'normal';
+  modal.classList.add('show');
+}
+function closeListSettings(){const modal=getEl('listSettingsModal');if(modal)modal.classList.remove('show')}
+function applyListSettings(){
+  const i=Number(getEl('activeListIndex')?.value||0);
+  const name=(getEl('listSetDisplayName')?.value||`Liste ${i+1}`).trim();
+  const nameEl=document.getElementById('name-'+i);
+  if(nameEl)nameEl.value=name;
+  customColors[i]=getEl('listSetColor')?.value||listColor(i);
+  listStyles[i]={
+    ...(listStyles[i]||{}),
+    displayName:name,
+    labelColor:getEl('listSetLabelColor')?.value||'#ffffff',
+    labelSize:Math.max(8,Math.min(36,Number(getEl('listSetLabelSize')?.value||12))),
+    fontFamily:getEl('listSetFontFamily')?.value||'Inter, system-ui, sans-serif',
+    fontWeight:getEl('listSetFontWeight')?.value||'800',
+    fontStyle:getEl('listSetFontStyle')?.value||'normal'
+  };
+  updateColorDots();renderManualLabelEditor();renderListColorEditor();updateFilterListSelect();closeListSettings();renderIfReady();
+}
+
+function localAIReportAction(){
+  const rpt=generateLocalReportText();
+  const out=getEl('aiOutput'); if(out) out.textContent=rpt;
+  putAIOutputToReport(false);
+  return rpt;
+}
+function localAIApplyCommand(prompt){
+  const t=trNormText(prompt);
+  const actions=[]; const notes=[];
+  if(/\bvenn\b|venn semasi|venn şeması/.test(t)){actions.push({type:'setViz',value:'venn'});notes.push('Venn grafiği seçildi.');}
+  if(/upset|up set/.test(t)){actions.push({type:'setViz',value:'upset'});notes.push('UpSet grafiği seçildi.');}
+  if(/heatmap|isi haritasi|ısı haritası/.test(t)){actions.push({type:'setViz',value:'heatmap'});notes.push('Heatmap seçildi.');}
+  if(/pairwise|ikili grafik|ikili karsilastirma|ikili karşılaştırma/.test(t)){actions.push({type:'setViz',value:'pairwise'});notes.push('Pairwise grafik seçildi.');}
+  if(/flower|cicek|çiçek/.test(t)){actions.push({type:'setViz',value:'flower'});notes.push('Flower grafik seçildi.');}
+  if(/edwards/.test(t)){actions.push({type:'setViz',value:'edwards'});notes.push('Edwards grafiği seçildi.');}
+
+  if(/akademik|makale|yayina|yayına|publication|dergi/.test(t)){
+    actions.push({type:'setTheme',value:'light'},{type:'setWhiteExport',value:true},{type:'setPalette',value:'academic'},{type:'setFont',family:'Times New Roman',size:12,weight:'600',style:'normal'},{type:'setColors',background:'#ffffff',text:'#111827',count:'#111827'},{type:'setShape',fillOpacity:34,strokeWidth:3});
+    notes.push('Akademik/makale görünümü uygulandı.');
+  }
+  if(/pastel/.test(t)){actions.push({type:'setPalette',value:'pastel'});notes.push('Pastel renk paleti seçildi.');}
+  if(/modern/.test(t)){actions.push({type:'setPalette',value:'modern'});notes.push('Modern renk paleti seçildi.');}
+  if(/kontrast|contrast/.test(t)){actions.push({type:'setPalette',value:'contrast'});notes.push('Yüksek kontrast palet seçildi.');}
+  if(/beyaz|acik arka|açık arka|light/.test(t)){actions.push({type:'setTheme',value:'light'},{type:'setWhiteExport',value:true},{type:'setColors',background:'#ffffff',text:'#111827',count:'#111827'});notes.push('Beyaz/açık arka plan uygulandı.');}
+  if(/koyu|siyah|dark/.test(t)){actions.push({type:'setTheme',value:'dark'},{type:'setWhiteExport',value:false},{type:'setColors',background:'#0f1117',text:'#eef2ff',count:'#ffffff'});notes.push('Koyu tema uygulandı.');}
+  if(/times|new roman/.test(t)){actions.push({type:'setFont',family:'Times New Roman'});notes.push('Font Times New Roman yapıldı.');}
+  if(/arial/.test(t)){actions.push({type:'setFont',family:'Arial'});notes.push('Font Arial yapıldı.');}
+  if(/georgia/.test(t)){actions.push({type:'setFont',family:'Georgia'});notes.push('Font Georgia yapıldı.');}
+  if(/verdana/.test(t)){actions.push({type:'setFont',family:'Verdana'});notes.push('Font Verdana yapıldı.');}
+  if(/mono|monospace|kod font/.test(t)){actions.push({type:'setFont',family:'Monospace'});notes.push('Monospace font seçildi.');}
+  let m=t.match(/(?:yazi|yazı|font)\s*(?:boyutu|puntosu)?\s*(\d{1,2})/);
+  if(m){actions.push({type:'setFont',size:Number(m[1])});notes.push('Yazı boyutu '+m[1]+' px yapıldı.');}
+  if(/italik/.test(t)){actions.push({type:'setFont',style:'italic'});notes.push('Yazı stili italik yapıldı.');}
+  if(/kalin|kalın|bold/.test(t)){actions.push({type:'setFont',weight:'800'});notes.push('Yazılar kalın yapıldı.');}
+
+  if(/sayilari gizle|sayıları gizle|rakamları gizle|sayilari kaldir|sayıları kaldır/.test(t)){actions.push({type:'setShowCounts',value:false});notes.push('Sayılar gizlendi.');}
+  if(/sayilari goster|sayıları göster|rakamları göster|rakamları goster/.test(t)){actions.push({type:'setShowCounts',value:true});notes.push('Sayılar gösterildi.');}
+  if(/liste adlarini gizle|liste adlarını gizle|etiketleri gizle/.test(t)){actions.push({type:'setShowLabels',value:false});notes.push('Liste adları gizlendi.');}
+  if(/liste adlarini goster|liste adlarını göster|etiketleri göster|etiketleri goster/.test(t)){actions.push({type:'setShowLabels',value:true});notes.push('Liste adları gösterildi.');}
+
+  let titleMatch=prompt.match(/(?:başlık|baslik|grafik başlığı|grafik basligi)\s*[:=]?\s*["“']?([^"“'\n]+)["“']?/i);
+  if(titleMatch && titleMatch[1] && titleMatch[1].trim().length>2){
+    let val=titleMatch[1].replace(/\s*(olsun|yap|olarak ayarla)\s*$/i,'').trim();
+    if(val){actions.push({type:'setTitle',value:val});notes.push('Grafik başlığı güncellendi.');}
+  }
+  if(/tum ortak|tüm ortak|hepsinde ortak|butun listelerde ortak|bütün listelerde ortak/.test(t)){actions.push({type:'showFilter',mode:'allCommon'});notes.push('Tüm listelerde ortak elemanlar Filter bölümünde gösterildi.');}
+  if(/tum benzersiz|tüm benzersiz|benzersiz eleman/.test(t)){actions.push({type:'showFilter',mode:'allUnique'});notes.push('Tüm benzersiz elemanlar gösterildi.');}
+  m=t.match(/(?:tam olarak|sadece)\s*(\d+)\s*listede/);
+  if(m){actions.push({type:'showFilter',mode:'exactK',k:Number(m[1])});notes.push('Tam olarak '+m[1]+' listede geçenler gösterildi.');}
+  m=t.match(/en az\s*(\d+)\s*listede/);
+  if(m){actions.push({type:'showFilter',mode:'atLeastK',k:Number(m[1])});notes.push('En az '+m[1]+' listede geçenler gösterildi.');}
+  if(/rapor|yorumla|analiz metni|akademik metin|sonuclari yaz|sonuçları yaz/.test(t)){actions.push({type:'makeReport'});notes.push('Rapor oluşturuldu.');}
+  if(/en uygun grafik|grafik oner|grafik öner|hangi grafik/.test(t)){
+    const n=(cleanLists&&cleanLists.length)||listCount;
+    actions.push({type:'setViz',value:n>3?'upset':'venn'});
+    notes.push(n>3?'Liste sayısı fazla olduğu için UpSet önerildi.':'Liste sayısı uygun olduğu için Venn önerildi.');
+  }
+  return {actions, notes};
+}
+function runLocalFreeAI(prompt){
+  setAIStatus('Ücretsiz yerel AI modu çalışıyor.');
+  const res=localAIApplyCommand(prompt);
+  if(res.actions.length){applyAIActions(res.actions);}
+  let answer=res.notes.length?res.notes.join(' '):'Bu komutu yerel modda tam anlayamadım. Şunları deneyebilirsiniz: “akademik format yap”, “pastel renk kullan”, “tüm ortakları göster”, “rapor oluştur”, “UpSet grafiği yap”.';
+  if(/rapor|yorumla|analiz metni|akademik metin/.test(trNormText(prompt))){
+    const out=getEl('aiOutput');
+    if(out && out.textContent && out.textContent!=='Henüz çıktı yok.') answer+=' Rapor AI çıktı alanına aktarıldı.';
+  }
+  aiAdd('bot',answer);
+  const out=getEl('aiOutput');
+  if(out && (!out.textContent || out.textContent==='Henüz çıktı yok.')) out.textContent=answer;
+  setAIStatus('Ücretsiz yerel AI işlemi tamamlandı.');
+}
+
+function openExportModal(){
+  const modal=getEl('exportModal');
+  if(modal)modal.classList.add('show');
+}
+function closeExportModal(){
+  const modal=getEl('exportModal');
+  if(modal)modal.classList.remove('show');
+}
+function downloadConfiguredExport(){
+  const f=(getEl('exportFormat')?.value||'png').toLowerCase();
+  if(f==='svg')downloadSVG();
+  else if(f==='png')downloadPNG();
+  else if(f==='jpeg'||f==='jpg')downloadJPEG();
+  else if(f==='tif'||f==='tiff')downloadTIF();
+  closeExportModal();
+}
+function applyDimPreset(v){if(!v)return;const[w,h]=v.split('x').map(Number);const wEl=getEl('exportWidth'),hEl=getEl('exportHeight');if(wEl)wEl.value=w;if(hEl)hEl.value=h;getEl('dimPreset').value=''}
+function applyDpiPreset(v){if(!v)return;const el=getEl('exportDpi');if(el)el.value=v;getEl('dpiPresetSelect').value=''}
+
+
+// ═══════════════════════════════════════════════════════════════
+// VennLab – Backend AI Entegrasyonu (FastAPI + Gemini)
+// API key yalnızca backend .env dosyasında tutulur.
+// ═══════════════════════════════════════════════════════════════
+
+// ── Yardımcı ──────────────────────────────────────────────────
+function setAIStatus(text, isError = false) {
+  const el = getEl('aiStatus');
+  if (el) { el.textContent = text; el.style.color = isError ? 'var(--danger)' : 'var(--muted)'; }
+}
+
+function getBackendUrl() {
+  return (getEl('aiBackendUrl')?.value || localStorage.getItem('vennlab-backend-url') || 'http://localhost:8000').replace(/\/$/, '');
+}
+
+function saveBackendUrl() {
+  const url = getEl('aiBackendUrl')?.value?.trim();
+  if (url) { localStorage.setItem('vennlab-backend-url', url); setAIStatus('Backend URL kaydedildi.'); }
+}
+
+function loadBackendSettings() {
+  const saved = localStorage.getItem('vennlab-backend-url');
+  if (saved && getEl('aiBackendUrl')) getEl('aiBackendUrl').value = saved;
+}
+
+// ── Backend sağlık kontrolü ────────────────────────────────────
+async function checkBackendHealth() {
+  const dot   = getEl('aiBackendDot');
+  const label = getEl('aiBackendLabel');
+  const url   = getBackendUrl();
+  setAIStatus('Backend kontrol ediliyor...');
+  if (dot)   dot.style.background   = 'var(--warning)';
+  if (label) label.textContent      = 'Bağlanıyor...';
+  try {
+    const res  = await fetch(`${url}/health`, { method: 'GET' });
+    const data = await res.json();
+    if (res.ok && data.status === 'ok') {
+      if (dot)   dot.style.background   = 'var(--accent-2)';
+      if (label) label.style.color      = 'var(--accent-2)';
+      if (label) label.textContent      = `Bağlı – model: ${data.model}`;
+      setAIStatus(`Backend hazır. API key yüklendi: ${data.api_key_loaded ? 'Evet ✓' : 'Hayır ✗'}`);
+    } else {
+      throw new Error(data.detail || 'Bilinmeyen hata');
+    }
+  } catch (e) {
+    if (dot)   dot.style.background   = 'var(--danger)';
+    if (label) label.style.color      = 'var(--danger)';
+    if (label) label.textContent      = 'Backend bağlantısı yok';
+    setAIStatus('Backend çalışmıyor veya URL hatalı: ' + e.message, true);
+  }
+}
+
+// ── Sohbet yardımcıları ───────────────────────────────────────
+function aiAdd(role, html, isError = false) {
+  const log = getEl('aiLog');
+  if (!log) return;
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + (role === 'user' ? 'user' : 'bot') + (isError ? ' error' : '');
+  div.innerHTML = '<b>' + (role === 'user' ? 'Siz' : 'Gemini AI') + ':</b> ' + html;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function aiKey(e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runAIChat(); }
+}
+
+function aiQuick(text) {
+  const el = getEl('aiPrompt');
+  if (el) { el.value = text; runAIChat(); }
+}
+
+function clearAIChat() {
+  const log = getEl('aiLog');
+  if (log) log.innerHTML = '<div class="ai-msg bot"><b>Gemini AI:</b> Sohbet temizlendi.</div>';
+  const out = getEl('aiOutput');
+  if (out) out.textContent = 'Henüz çıktı yok.';
+}
+
+// ── Anlık analiz snapshot'ı ───────────────────────────────────
+function currentAnalysisSnapshot() {
+  if (!cleanLists.length) renderAll(false);
+  const topRegions = (allRegions || []).filter(r => r.count > 0).slice(0, 12)
+    .map(r => ({ region: r.label, setCount: r.inc.length, count: r.count, items: r.items.slice(0, 30) }));
+  let pairs = [];
+  for (let i = 0; i < cleanLists.length; i++)
+    for (let j = i + 1; j < cleanLists.length; j++)
+      pairs.push({ a: displayName(i), b: displayName(j), intersection: pairInter(i, j).length, jaccard: Number((jaccard(i, j) * 100).toFixed(2)) });
+  pairs.sort((a, b) => b.jaccard - a.jaccard);
+  return {
+    chart: { type: currentViz, title: getEl('chartTitle')?.value || '', theme: document.documentElement.dataset.theme || 'dark', palette: paletteName, showCounts: !!getEl('optShowCounts')?.checked, showLabels: !!getEl('optLabels')?.checked },
+    lists: cleanLists.map((l, i) => ({ index: i, name: displayName(i), rawName: getEl('name-' + i)?.value || '', count: l.items.length, color: listColor(i), sample: l.items.slice(0, 20) })),
+    totals: { listCount: cleanLists.length, uniqueCount: allUnique().length, allCommonCount: allCommon().length, nonEmptyRegions: (allRegions || []).filter(r => r.count > 0).length },
+    allCommon: allCommon().slice(0, 80),
+    topRegions,
+    pairwise: pairs.slice(0, 30)
+  };
+}
+
+// ── Backend'e istek gönder ────────────────────────────────────
+async function callBackend(userPrompt, snapshot) {
+  const url = getBackendUrl();
+  const body = {
+    user_prompt: userPrompt,
+    snapshot: snapshot
+  };
+  const res = await fetch(`${url}/ai/command`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new Error(err.detail || `HTTP ${res.status}`);
+  }
+  return await res.json(); // { answer, report, actions }
+}
+
+// ── Ana AI komut işleyici ─────────────────────────────────────
+async function runAIChat() {
+  const prompt = (getEl('aiPrompt')?.value || '').trim();
+  if (!prompt) return;
+
+  aiAdd('user', esc(prompt));
+  if (getEl('aiPrompt')) getEl('aiPrompt').value = '';
+
+  const btn = getEl('aiSendBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ İşleniyor...'; }
+
+  // Geçici "düşünüyor" mesajı
+  const tempId = 'ai-thinking-' + Date.now();
+  const log = getEl('aiLog');
+  const tempDiv = document.createElement('div');
+  tempDiv.className = 'ai-msg bot';
+  tempDiv.id = tempId;
+  tempDiv.innerHTML = '<b>Gemini AI:</b> <span style="opacity:.55;font-style:italic">Komut işleniyor...</span>';
+  if (log) { log.appendChild(tempDiv); log.scrollTop = log.scrollHeight; }
+
+  setAIStatus('Backend\'e istek gönderiliyor...');
+
+  try {
+    const snapshot = currentAnalysisSnapshot();
+    const result = await callBackend(prompt, snapshot);
+
+    // Geçici mesajı kaldır
+    document.getElementById(tempId)?.remove();
+
+    // Actions uygula
+    applyAIActions(result.actions || []);
+
+    // Yanıt göster
+    aiAdd('bot', esc(result.answer || 'İşlem tamamlandı.'));
+    setAIStatus('İşlem tamamlandı.');
+
+    // Rapor varsa output alanına yaz
+    if (result.report) {
+      getEl('aiOutput').textContent = result.report;
+      putAIOutputToReport(false);
+    } else if (getEl('aiOutput') && getEl('aiOutput').textContent === 'Henüz çıktı yok.') {
+      getEl('aiOutput').textContent = result.answer || '';
+    }
+
+  } catch (e) {
+    document.getElementById(tempId)?.remove();
+    const msg = e.message || 'Bilinmeyen hata';
+    aiAdd('bot', '<b>Hata:</b> ' + esc(msg) + '<br><small>Backend çalışıyor mu? URL doğru mu?</small>', true);
+    setAIStatus('Hata: ' + msg, true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '▶ Gönder ve Uygula'; }
+  }
+}
+
+// ── Action uygulayıcı ─────────────────────────────────────────
+function applyAIActions(actions) {
+  let changed = false;
+  (actions || []).forEach(a => {
+    if (!a || !a.type) return;
+    try {
+      if (a.type === 'setViz' && a.value)                          { setViz(String(a.value)); changed = true; }
+      else if (a.type === 'setTitle')                              { if (getEl('chartTitle')) chartTitle.value = String(a.value || ''); changed = true; }
+      else if (a.type === 'setTheme')                              { document.documentElement.dataset.theme = a.value === 'light' ? 'light' : 'dark'; changed = true; }
+      else if (a.type === 'setPalette' && PALETTES[a.value])       { setPalette(a.value); changed = true; }
+      else if (a.type === 'setWhiteExport')                        { setCheckbox('optWhiteExport', !!a.value); changed = true; }
+      else if (a.type === 'setShowCounts')                         { setCheckbox('optShowCounts', !!a.value); changed = true; }
+      else if (a.type === 'setShowLabels')                         { setCheckbox('optLabels', !!a.value); changed = true; }
+      else if (a.type === 'setFont')                               { applyAIFont(a); changed = true; }
+      else if (a.type === 'setColors')                             { applyAIColors(a); changed = true; }
+      else if (a.type === 'setShape') {
+        if (a.fillOpacity !== undefined) setRangeValue('fillOpacity', Math.max(10, Math.min(80, Number(a.fillOpacity))));
+        if (a.strokeWidth !== undefined) setRangeValue('strokeWidth', Math.max(1, Math.min(8, Number(a.strokeWidth))));
+        changed = true;
+      }
+      else if (a.type === 'setListStyle')                          { applyAIListStyle(a); changed = true; }
+      else if (a.type === 'showFilter')                            { applyAIFilter(a); }
+      else if (a.type === 'makeReport') {
+        const rpt = generateLocalReportText();
+        getEl('aiOutput').textContent = rpt;
+        putAIOutputToReport(false);
+      }
+    } catch (err) { console.warn('AI action error', a, err); }
+  });
+  if (changed) renderAll(false);
+}
+
+function fontFamilyFromAI(v) { const s = String(v || '').toLowerCase(); if (s.includes('times')) return 'Times New Roman, Times, serif'; if (s.includes('arial')) return 'Arial, Helvetica, sans-serif'; if (s.includes('georgia')) return 'Georgia, serif'; if (s.includes('verdana')) return 'Verdana, Geneva, sans-serif'; if (s.includes('mono')) return 'JetBrains Mono, Consolas, monospace'; return 'Inter, system-ui, sans-serif'; }
+function applyAIFont(a) { if (a.family) setSelectValue('fontFamily', fontFamilyFromAI(a.family)); if (a.size) setRangeValue('fontSize', Math.max(8, Math.min(24, Number(a.size)))); if (a.weight) setSelectValue('fontWeight', String(a.weight)); if (a.style) setSelectValue('fontStyle', a.style === 'italic' ? 'italic' : 'normal'); }
+function applyAIColors(a) { setCheckbox('optUseCustomColors', true); if (a.background && getEl('customBg')) customBg.value = a.background; if (a.text && getEl('customText')) customText.value = a.text; if (a.count && getEl('countColor')) countColor.value = a.count; }
+function applyAIListStyle(a) { const i = Math.max(0, Math.min(listCount - 1, Number(a.index || 0))); if (a.name && getEl('name-' + i)) getEl('name-' + i).value = String(a.name); if (a.color) customColors[i] = a.color; listStyles[i] = { ...(listStyles[i] || {}), displayName: a.name || listStyles[i]?.displayName || getEl('name-' + i)?.value, labelColor: a.labelColor || listStyles[i]?.labelColor || '#ffffff', labelSize: a.labelSize || listStyles[i]?.labelSize || 12, fontWeight: a.fontWeight || listStyles[i]?.fontWeight || '800', fontFamily: a.fontFamily ? fontFamilyFromAI(a.fontFamily) : (listStyles[i]?.fontFamily || chartFont()), fontStyle: a.fontStyle || listStyles[i]?.fontStyle || 'normal' }; updateColorDots(); renderManualLabelEditor(); renderListColorEditor(); updateFilterListSelect(); }
+function applyAIFilter(a) { if (!ensureAnalysis()) return; const mode = a.mode || ''; if (mode === 'allCommon') showAllCommon(); else if (mode === 'allUnique') showAllUnique(); else if (mode === 'exactK') showItemsInExactlyKLists(Number(a.k || 2)); else if (mode === 'atLeastK') showItemsInAtLeastKLists(Number(a.k || 2)); else if (mode === 'listOnly') showOnly(Number(a.listIndex || 0)); else if (mode === 'listAll') showList(Number(a.listIndex || 0)); }
+
+function generateLocalReportText() {
+  const s = currentAnalysisSnapshot(); const best = s.pairwise[0];
+  const top = s.topRegions.slice(0, 5).map(r => `- ${r.region}: ${r.count} eleman`).join('\n');
+  return `VennLab Analiz Raporu\n\nListe sayısı: ${s.totals.listCount}\nToplam benzersiz eleman: ${s.totals.uniqueCount}\nTüm listelerde ortak eleman: ${s.totals.allCommonCount}\nDolu kesin bölge sayısı: ${s.totals.nonEmptyRegions}\n${best ? `En benzer liste çifti: ${best.a} - ${best.b} (Jaccard: %${best.jaccard}, ortak eleman: ${best.intersection})\n` : ''}\nEn büyük kesişim bölgeleri:\n${top || '- Dolu kesişim bölgesi yok.'}\n\nYorum: Liste kümeleri arasındaki ortaklıklar, özellikle en büyük kesişim bölgeleri üzerinden değerlendirilmelidir. Dört ve üzeri liste kullanıldığında UpSet grafiği klasik Venn görünümüne göre daha okunabilir sonuç verir.`;
+}
+function copyAIOutput() { const t = getEl('aiOutput')?.textContent || ''; navigator.clipboard?.writeText(t); alert('AI çıktısı kopyalandı.'); }
+function downloadAIOutput() { const t = getEl('aiOutput')?.textContent || ''; downloadFile('vennlab-ai-rapor.txt', t, 'text/plain;charset=utf-8'); }
+function putAIOutputToReport(showAlert = true) { const t = getEl('aiOutput')?.textContent || ''; if (!t || t === 'Henüz çıktı yok.') return; if (getEl('report')) report.innerHTML = '<h3>AI Raporu</h3><p>' + esc(t).replace(/\n/g, '<br>') + '</p>'; if (showAlert) alert('AI çıktısı Rapor sekmesine aktarıldı.'); }
+
+// ── Eski local AI fonksiyonları (artık kullanılmıyor, uyumluluk için bırakıldı) ──
+function cacheAIKeyTemporarily() {}
+function saveAISettings() { saveBackendUrl(); }
+function loadAISettings() { loadBackendSettings(); }
+function getAIKey() { return ''; }
+function getAIModel() { return ''; }
+function toggleAIKeyVisibility() {}
+function testAIKey() { checkBackendHealth(); }
+function aiMemory() {}
+
+// Backend ayarlarını yükle ve sağlık kontrolü yap
+window.addEventListener('DOMContentLoaded', () => {
+  loadBackendSettings();
+  init();
+  // Sayfa açılışında backend'e bağlanmayı dene
+  setTimeout(checkBackendHealth, 600);
+});
+</script>
+</body>
+</html>
